@@ -1,22 +1,24 @@
 # EASY-Highlite
 
-A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) for gene expression analysis, with an AI chat at the bottom of the page that can run the analyses, find public data and explain results. No server is needed.
+A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) for gene expression analysis, with an AI chat beside the page that can run the analyses, find public data and explain results. No server is needed.
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 
-## EASY-highlite, the chat at the bottom of the page
+## EASY-highlite, the chat beside the page
 
 The summary on the Highlite tab uses fixed rules in the browser and no AI. The chat needs a model:
 
 - on your own site, each visitor connects one with the Model button. OpenAI is preset (`gpt-6-luna`, Chat Completions with reasoning off), so only an API key is needed. "Reason between steps" switches to OpenAI's Responses API. Claude, or an OpenAI-compatible server such as Ollama, also works. The service and model are remembered in the browser; the key never is. A local server must allow requests from the page's address; for Ollama set `OLLAMA_ORIGINS`. The model must support tool calls.
 - inside Claude, it uses the viewer's own Claude account.
 
+The chat sits on the right in a wide window. Drag its edge to resize it, or use the button at its top to move it to the bottom; it opens at the bottom in windows under 900 pixels. The browser remembers the choice.
+
 | It can | How |
 |---|---|
-| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, correlations; open any plot |
+| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, correlations; open any plot |
 | Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
@@ -53,6 +55,22 @@ GitHub links work in any form (`raw`, `blob` or raw.githubusercontent.com), incl
 
 Every data set gets gene symbols when it loads. `symbols.js` uses a symbol already in the row name, GENCODE for Ensembl genes, the platform table from GEO for array probes, and MyGene.info for RefSeq, Entrez, Ensembl transcript and UniProt IDs. Rows sharing a symbol are merged by their maximum. Array probes without a symbol are left out; other rows keep their ID. The note under Data says what was done. For IDs that need MyGene.info, only the IDs are sent.
 
+## RNA age
+
+The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren and Kuan, PLOS ONE 2020): 26 tissues and an all-tissue model, eight gene signatures, all donors or Caucasian donors. It shows the score against any sample table column and tests it against all of them. With a chronological age for more than 30 samples it also gives age acceleration, the residual from the fitted line.
+
+Counts are turned into FPKM with the package's gene lengths. Genes missing from the data get the sample's average, as in the package; when a gene was renamed, its newer symbol is tried first. The models were trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers. Compare samples rather than reading them as true ages. Human data only.
+
+## Saving figures
+
+Every figure has PNG, SVG and PDF buttons under it. All three come from the same drawing, on a white background even in dark mode. PNG is 384 dpi. SVG and PDF keep lines, points and text as shapes that can be edited; only a heatmap with more than 30,000 cells is stored as a picture. PDFs embed the Inter font. Hover details such as sample names are left out of the files, but a heatmap still shows the sample names printed on it.
+
+## Scatter plots and Excel files
+
+The Scatter tab plots any two of: a gene, a sample table column, RNA age, age acceleration or an immune score. Two sets of numbers give a scatter plot with a correlation, numbers and groups give box plots, and two sets of groups give a table of counts with a chi-square test.
+
+GSEA, Pathways, RNA age and Scatter save Excel workbooks. A second sheet, About, records the data set, comparison, settings and date. Gene names are stored as text, so Excel does not turn names such as MARCH1 into dates.
+
 ## Agreement with R
 
 Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, preprocessCore/limma, immunedeconv and MCPcounter code.
@@ -65,10 +83,11 @@ Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, prepr
 | ssGSEA, GSVA, z-score, PLAGE | agree to 2e-6 or better (PLAGE up to sign) |
 | GSEA | enrichment scores identical; NES within 0.04; same 12 of 50 Hallmark sets at FDR 0.05 |
 | MCP-counter, ESTIMATE | agree to about 1e-11 |
+| RNAAgeCalc 1.1.2, 94 models, with FPKM, counts and missing genes | agree to 0.0003 years |
 | Wilcoxon, t-test, Kruskal-Wallis, ANOVA, hypergeometric | agree to about 1e-14 |
 
 Differences from EASY: DESeq2 is fitted on the two groups being compared, not on all samples; GSEA P values come from up to 10,000 permutations, so they do not go below about 1e-4; mouse genes use human sets through orthologs; recount3 data are read counts for coding and long non-coding genes.
 
 ## Third-party content
 
-`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.
+`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). `data/rnaage.js`, `data/rnaagec.js` and `data/genelen.js` hold coefficients and gene lengths from RNAAgeCalc (GPL-2). `data/font.js` holds the Inter font (SIL Open Font License 1.1). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.

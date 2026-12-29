@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>EASY-highlite expression analysis</title>
-<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, ssGSEA and GSVA scores, and immune scores. A chat assistant docked at the bottom runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
+<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, ssGSEA and GSVA scores, and immune scores. A chat assistant docked beside the page runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eff7);--dim:light-dark(#52637a,#9db0c6);--line:light-dark(#d5dee8,#27394f);--sky:light-dark(#4fb3e8,#15507a);--soft:light-dark(#eaf5fc,#12243a);--up:light-dark(#eb6834,#d95926);--dn:light-dark(#2a78d6,#3987e5);--mid:light-dark(#efeeea,#2b3644);--ns:light-dark(#b9c3ce,#4a5b70);--act:light-dark(#10223a,#e8eff7);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+#page{container:page/inline-size}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.15;margin:0}h2{font-size:22px}h3{font-size:18px}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
@@ -29,8 +29,9 @@ label{display:block;font-size:14px;font-weight:500}label>input,label>select,labe
 header{background:var(--sky);color:light-dark(#10223a,#fff)}header .wrap{padding-block:24px 20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 40px;align-items:end}
 h1{font-size:clamp(32px,4.4vw,46px)}header p{margin:8px 0 0;max-width:56ch}#hx{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:6px;background:light-dark(#10223a,#fff);color:light-dark(#fff,#10223a);text-decoration:none;font-weight:500}
 .big{display:flex;gap:28px;justify-content:flex-end}.big div{font-size:14px;line-height:1.3}.big b{display:block;font:600 clamp(28px,3.6vw,42px)/1 Outfit,sans-serif}
-@media(max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}.big{justify-content:flex-start;gap:18px}.big b{font-size:27px}}
+@container page (max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}.big{justify-content:flex-start;gap:18px}.big b{font-size:27px}}
 </style>
+<div id="page">
 <header><div class="wrap">
   <div><h1>EASY-highlite</h1><p id="sum">Loading the example data…</p><a id="hx" href="#highlite">Explain this result</a></div>
   <div class="big"><div><b id="nup">–</b><span id="lup">up</span></div><div><b id="ndn">–</b><span id="ldn">down</span></div><div><b id="ng">–</b>tested</div></div>
@@ -39,12 +40,12 @@ h1{font-size:clamp(32px,4.4vw,46px)}header p{margin:8px 0 0;max-width:56ch}#hx{d
 main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;padding-block:24px 40px}
 aside{display:grid;gap:14px;align-content:start}aside h2{font-size:18px;margin-top:6px}details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;min-height:32px;font-weight:500;font-size:15px}details>*+*{margin-top:10px}
 #msg{padding:10px 12px;border-radius:6px;background:var(--soft);font-size:14px}#msg.bad{background:light-dark(#fdeae2,#46241a)}#cov,#subl{max-height:220px;overflow-y:auto}
-nav{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}nav a{flex:none;padding:10px 9px;color:var(--dim);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--up)}
+nav{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}nav a{flex:none;padding:10px 9px;color:var(--dim);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--up)}@container page (min-width:861px){nav{flex-wrap:wrap}}
 section{display:grid;gap:14px}canvas,svg{display:block}canvas{width:100%}svg{max-width:100%}.plot{position:relative}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}.two>div{display:grid;gap:10px;align-content:start}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:5px;font-size:13px;line-height:1.35;max-width:300px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th button{all:unset;cursor:pointer;font-weight:600;min-height:32px}th button:focus-visible{outline:3px solid var(--dn)}td.l,th.l{text-align:left}
 td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:500}td .lk:focus-visible{outline:3px solid var(--dn)}tr.on{background:var(--soft)}.i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}aside{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}aside h2,#msg,aside details,aside>.row{grid-column:1/-1}aside h2{margin:0}}
+@container page (max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:18px}aside{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}aside h2,#msg,aside details,aside>.row{grid-column:1/-1}aside h2{margin:0}}
 </style>
 <main class="wrap">
 <aside>
@@ -75,7 +76,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   <label>Cutoff applies to<select id="pt"><option value="adj">Adjusted P (BH)</option><option value="P">P value</option></select></label>
 </aside>
 <div>
-  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#data">Data</a></nav>
+  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a></nav>
   <style>
   #v-highlite{gap:22px}#hlr{display:grid;gap:14px}#hlr p{margin:0;max-width:72ch}.lead{font:600 clamp(20px,2.6vw,26px)/1.25 Outfit,sans-serif;max-width:32em}
   .chk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.chk li{padding-left:26px;position:relative;max-width:74ch}.chk li::before{content:"";position:absolute;left:3px;top:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}.chk .warn::before{background:var(--up);border-color:var(--up)}.chk .ok::before{background:var(--dn);border-color:var(--dn)}
@@ -85,7 +86,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <button class="go" id="hlo" type="button" style="justify-self:start">Ask about these results</button>
   </section>
   <section id="v-volcano">
-    <div class="row"><label>Plot<select id="vk"><option value="v">Volcano</option><option value="m">MA plot</option><option value="s">Average expression, A against B</option></select></label><label>Label top hits per side<input type="number" id="vn" value="10" min="0" max="50"></label><label>Also label these genes<input id="vg" placeholder="USP7, MYC"></label><button data-png="cv">Save PNG</button></div>
+    <div class="row"><label>Plot<select id="vk"><option value="v">Volcano</option><option value="m">MA plot</option><option value="s">Average expression, A against B</option></select></label><label>Label top hits per side<input type="number" id="vn" value="10" min="0" max="50"></label><label>Also label these genes<input id="vg" placeholder="USP7, MYC"></label></div>
     <div class="plot"><canvas id="cv" role="img" aria-label="Differential expression plot. The gene table holds the same values."></canvas></div>
     <p class="dim">Hover for values. Click a gene to open its box plot.</p>
   </section>
@@ -96,22 +97,22 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   </section>
   <section id="v-heatmap" hidden>
     <div class="row"><label>Genes<select id="hk"><option value="mad">Most variable (MAD)</option><option value="var">Most variable (variance)</option><option value="cv">Most variable (CV)</option><option value="deg">Top hits of this comparison</option><option value="set">Genes of a gene set</option><option value="list">My gene list</option></select></label><label id="hnw">How many<input type="number" id="hn" value="100" min="2" max="2000"></label><label id="hsw" hidden>Gene set<input id="hs" list="sl" autocomplete="off"></label><label>Clustering<select id="hm"><option>complete</option><option>ward.D</option><option>ward.D2</option><option>average</option><option>single</option></select></label><label>Row clusters<input type="number" id="hq" value="1" min="1" max="12"></label></div>
-    <div class="row"><label class="ck"><input type="checkbox" id="hc" checked>Cluster samples</label><label class="ck"><input type="checkbox" id="ha">Average by group</label><button data-png="ch">Save PNG</button><button id="hcsv">Save values</button></div>
+    <div class="row"><label class="ck"><input type="checkbox" id="hc" checked>Cluster samples</label><label class="ck"><input type="checkbox" id="ha">Average by group</label><button id="hcsv">Save values</button></div>
     <label id="hlw" hidden>Gene list<textarea id="hl" rows="2">USP7, MYC, BNIP3, PFKFB4, AK4, SH3BP5, POLG, LDHA, PGK1, VEGFA</textarea></label>
     <div class="plot"><canvas id="ch" role="img" aria-label="Clustered heatmap of row z-scores"></canvas></div><p class="dim" id="hi"></p>
   </section>
   <section id="v-gene" hidden>
-    <div class="row"><label>Gene<input id="g1" list="gl" autocomplete="off"></label><label>Style<select id="gk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="gw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="gt"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label><label>Plot against<input id="g2" placeholder="optional gene" list="gl" autocomplete="off"></label><button data-svg="sg">Save SVG</button></div><datalist id="gl"></datalist>
+    <div class="row"><label>Gene<input id="g1" list="gl" autocomplete="off"></label><label>Style<select id="gk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="gw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="gt"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label><label>Plot against<input id="g2" placeholder="optional gene" list="gl" autocomplete="off"></label></div><datalist id="gl"></datalist>
     <div class="plot" id="sg"></div><div class="plot" id="sg2"></div>
   </section>
   <section id="v-gsea" hidden>
-    <div class="row"><label style="flex-basis:220px">Gene sets<select class="coll" id="gs"></select></label><label>Permutations<select id="np"><option>1000</option><option selected>2000</option><option>10000</option></select></label><button class="go" id="run">Run GSEA</button><button id="gcsv" disabled>Save CSV</button><button data-svg="se">Save SVG</button></div>
+    <div class="row"><label style="flex-basis:220px">Gene sets<select class="coll" id="gs"></select></label><label>Permutations<select id="np"><option>1000</option><option selected>2000</option><option>10000</option></select></label><button class="go" id="run">Run GSEA</button><button id="gxl" disabled>Save Excel</button><button id="gcsv" disabled>Save CSV</button></div>
     <p class="dim" id="gi"></p><div class="plot" id="se"></div>
     <div class="scroll"><table><thead><tr><th>Gene set</th><th>Genes</th><th>ES</th><th>NES</th><th>P</th><th>FDR</th></tr></thead><tbody id="gb2"></tbody></table></div>
     <div class="row mid"><button id="gp">Previous</button><button id="gn">Next</button><span class="dim" id="gpi"></span></div>
   </section>
   <section id="v-pathways" hidden>
-    <div class="row"><label>Genes to test<select id="pd"><option value="1">Higher in A</option><option value="-1">Lower in A</option><option value="0">Both</option></select></label><label style="flex-basis:220px">Gene sets<select class="coll" id="ps"></select></label><label>Bars shown<input type="number" id="pn" value="15" min="3" max="40"></label><button id="pcsv">Save CSV</button><button data-svg="sp">Save SVG</button></div>
+    <div class="row"><label>Genes to test<select id="pd"><option value="1">Higher in A</option><option value="-1">Lower in A</option><option value="0">Both</option></select></label><label style="flex-basis:220px">Gene sets<select class="coll" id="ps"></select></label><label>Bars shown<input type="number" id="pn" value="15" min="3" max="40"></label><button id="pxl" disabled>Save Excel</button><button id="pcsv" disabled>Save CSV</button></div>
     <p class="dim" id="pi"></p><div class="plot" id="sp"></div>
     <div class="scroll"><table><thead><tr><th>Gene set</th><th>Hits</th><th>Fold</th><th>P</th><th>FDR</th><th class="l">Genes</th></tr></thead><tbody id="pb"></tbody></table></div>
     <details id="enr"><summary>Use live Enrichr libraries instead</summary><div class="row"><label style="flex-basis:260px">Library<select id="el"></select></label><button id="eg">Send gene list to Enrichr</button></div><p class="dim">This sends the gene names, and nothing else, to maayanlab.cloud.</p></details>
@@ -120,9 +121,23 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <div class="row"><label id="smw">Score<select id="sm"><option value="ssgsea">ssGSEA</option><option value="gsva">GSVA</option><option value="zscore">Combined z-score</option><option value="plage">PLAGE</option></select></label><label id="scw" style="flex-basis:220px">Gene sets<select class="coll" id="sc"></select></label><label id="snw">Rows in heatmap<input type="number" id="sn" value="25" min="2" max="200"></label><label class="ck"><input type="checkbox" id="sa">Average by group</label><button id="scsv">Save scores</button><button data-png="cs">Save heatmap</button></div>
     <p class="dim" id="si"></p>
     <div class="plot"><canvas id="cs" role="img" aria-label="Heatmap of scores"></canvas></div>
-    <div class="row"><label style="flex-basis:260px">Box plot of<input id="sq" list="sr" autocomplete="off"></label><label>Style<select id="sk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="sw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="st"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label><button data-svg="ss">Save SVG</button></div><datalist id="sr"></datalist>
+    <div class="row"><label style="flex-basis:260px">Box plot of<input id="sq" list="sr" autocomplete="off"></label><label>Style<select id="sk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="sw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="st"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label></div><datalist id="sr"></datalist>
     <div class="plot" id="ss"></div>
     <div class="scroll"><table><thead><tr><th>Name</th><th>Genes</th><th>Mean A</th><th>Mean B</th><th>Difference</th><th>P</th><th>FDR</th></tr></thead><tbody id="sb"></tbody></table></div><p class="dim" id="sbi"></p>
+  </section>
+  <section id="v-age" hidden>
+    <div class="row"><label>Tissue<select id="at"></select></label><label style="flex-basis:260px">Gene signature<select id="as"></select></label><label>Trained on<select id="ab"><option value="">All GTEx donors</option><option value="cau">Caucasian donors only</option></select></label><label>Values are<select id="av"><option value="">Worked out from the data</option><option value="counts">Counts</option><option value="fpkm">FPKM</option></select></label><label>Chronological age<select id="ac"></select></label></div>
+    <p class="dim" id="ai"></p>
+    <div class="row"><label>Show<select id="ar"><option value="age">RNA age</option><option value="accel">Age acceleration</option></select></label><label style="flex-basis:220px">Against<select id="ag"></select></label><button id="axl" disabled>Save Excel</button></div>
+    <div class="plot" id="sj"></div><p class="dim" id="an"></p>
+    <h3 id="ah"></h3><div class="scroll"><table><thead><tr><th>Column</th><th class="l">Test</th><th>Samples</th><th>P</th><th>FDR</th><th class="l">Result</th></tr></thead><tbody id="ab2"></tbody></table></div>
+    <p class="dim">RNAAgeCalc (<a href="https://doi.org/10.1371/journal.pone.0237006" target="_blank" rel="noopener noreferrer">Ren and Kuan, 2020</a>) learned age from RNA-seq of normal human tissue in GTEx. Tumors, cell lines, arrays and other pipelines shift the numbers, so compare samples rather than reading them as true ages.</p>
+  </section>
+  <section id="v-scatter" hidden>
+    <div class="row"><label>Across<select id="xk"></select></label><label id="xgw">Gene across<input id="xg" list="gl" autocomplete="off"></label><label>Up<select id="yk"></select></label><label id="ygw">Gene up<input id="yg" list="gl" autocomplete="off"></label><button id="xw">Swap</button></div>
+    <div class="row"><label>Color by<select id="xc"></select></label><label>Samples<select id="xs"><option value="all">All</option><option value="ab">Groups A and B</option></select></label><label>Test<select id="xt"><option value="p">Pearson, t-test, ANOVA</option><option value="s">Ranks: Spearman, Wilcoxon</option></select></label><label class="ck"><input type="checkbox" id="xl" checked>Fitted line</label><button id="xxl">Save Excel</button></div>
+    <p class="dim" id="xi"></p><div class="plot" id="sx"></div>
+    <p class="dim">Two sets of numbers give a scatter plot, numbers and groups give box plots, and two sets of groups give a table of counts.</p>
   </section>
   <section id="v-data" hidden>
     <div class="plot"><canvas id="cd" role="img" aria-label="Distribution of log2 values in each sample"></canvas></div>
@@ -136,14 +151,14 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
 </main>
 <style>#about{background:var(--soft)}#about .wrap{padding-block:26px 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}#about p{margin:6px 0 0;font-size:15px}</style>
 <div id="about"><div class="wrap">
-  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. All of it is JavaScript written to match the R packages.</p></div>
+  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. RNA age is RNAAgeCalc. All of it is JavaScript written to match the R packages.</p></div>
   <div><h2>Good to know</h2><p>ESTIMATE purity was calibrated on Affymetrix tumor data. Built-in gene sets are human; mouse genes are matched through their human orthologs. P values from GSEA cannot go below one over the number of permutations.</p></div>
   <div><h2>Source</h2><p>A light version of <a href="https://github.com/shawlab-moffitt/Easy-App">shawlab-moffitt/Easy-App</a>. Please cite Obermayer et al., Biology 2022, 11(2):260.</p></div>
 </div></div>
 <style>
 body{padding-bottom:84px}
 #dock{position:fixed;inset:auto 0 0;z-index:8;background:var(--bg);border-top:3px solid var(--sky);box-shadow:0 -6px 24px light-dark(#10223a22,#0008);padding-bottom:env(safe-area-inset-bottom,0px)}
-#dock .wrap{display:grid;gap:10px;padding-block:10px 12px}#dock.open .wrap{max-height:min(56vh,720px);grid-template-rows:auto minmax(0,1fr) auto}
+#dock .wrap{display:grid;gap:10px;padding-block:10px 12px}#dock.open .wrap{max-height:var(--dh,min(56vh,720px));grid-template-rows:auto minmax(0,1fr) auto}#dock.open.set:not(.right) .wrap{height:var(--dh)}
 #dh1{display:flex;gap:8px;align-items:center}#dh1 h2{font-size:18px;flex:1}#dh1 button{min-height:40px;padding:6px 12px;font-size:14px}#dock:not(.open) #dh1,#dock:not(.open) #dbody,#dock:not(.open) #dnote{display:none}
 #dbody{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start}#hlt{display:grid;gap:18px}
 #hlf{display:flex;gap:8px;align-items:end;margin:0}#hlf label{flex:1}#hla{display:block;min-height:44px;max-height:130px;resize:none;margin:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -152,10 +167,17 @@ body{padding-bottom:84px}
 .steps{margin:0;padding:0;list-style:none;font-size:14px;color:var(--dim);display:grid;gap:3px}.steps li::before{content:"✓ "}.steps li.now::before{content:"… "}.steps li.bad::before{content:"✕ "}
 .turn details{font-size:14px}.turn pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:var(--soft);padding:10px;border-radius:6px;max-height:240px;overflow:auto;margin:6px 0}.src{margin:0;padding-left:20px;font-size:14px}.src li{margin-bottom:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px;min-height:40px;text-align:left}.askb{background:var(--soft);border-radius:8px;padding:12px 14px;display:grid;gap:10px}.askb p{margin:0}
-@media(max-width:600px){#dock.open .wrap{max-height:82vh}#dnote{font-size:13px}}
+#dock.right{inset:0 0 0 auto;width:var(--dw,380px);border-top:0;border-left:3px solid var(--sky);box-shadow:none}#dock.right .wrap{height:100%;max-height:none;max-width:none;padding:14px 16px}#dock.right:not(.open){display:none}
+#dgrip{position:absolute;z-index:1;touch-action:none}#dock:not(.right) #dgrip{inset:-9px 0 auto;height:14px;cursor:ns-resize}#dock.right #dgrip{inset:0 auto 0 -9px;width:14px;cursor:ew-resize}#dock:not(.open) #dgrip{display:none}
+#dgrip::after{content:"";position:absolute;inset:0;margin:auto;border-radius:3px;background:var(--dim);opacity:.55}#dock:not(.right) #dgrip::after{width:44px;height:5px;translate:0 1px}#dock.right #dgrip::after{width:5px;height:44px;translate:1px 0}#dgrip:hover::after,#dgrip:focus-visible::after,.sizing #dgrip::after{background:var(--dn);opacity:1}#dgrip:focus-visible{outline:none}.sizing{user-select:none}
+#dopen{position:fixed;right:16px;bottom:16px;z-index:8;box-shadow:0 4px 16px light-dark(#10223a44,#000a)}#dh1 .ic{padding:6px 9px;display:grid;place-items:center}#dnote details{border:0;padding:0;margin-top:2px}#dnote summary{font-size:13px;min-height:24px}#dnote details>p{margin:4px 0 0}
+.saves{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-6px}.saves button{min-height:36px;padding:4px 12px;font-size:14px}.saves span{margin-right:4px}
+@media(max-width:600px){#dock.open .wrap{max-height:var(--dh,82vh)}#dnote{font-size:13px}}
 </style>
-<div id="dock" role="complementary" aria-label="EASY-highlite chat"><div class="wrap">
-  <div id="dh1"><h2>Chat</h2><button id="dset" type="button" aria-expanded="false">Model</button><button id="dclr" type="button">Clear</button><button id="dmin" type="button">Close</button></div>
+</div>
+<button class="go" id="dopen" type="button" hidden>Ask EASY-highlite</button>
+<div id="dock" role="complementary" aria-label="EASY-highlite chat"><div id="dgrip" role="separator" tabindex="0" aria-label="Resize the chat. Use the arrow keys; double-click to reset."></div><div class="wrap">
+  <div id="dh1"><h2>Chat</h2><button id="dset" type="button" aria-expanded="false">Model</button><button id="dclr" type="button">Clear</button><button id="dpos" class="ic" type="button"></button><button id="dmin" type="button">Hide</button></div>
   <div id="dbody">
     <div id="hls" class="askb" hidden>
       <div class="row"><label>Service<select id="hlv"><option value="openai">OpenAI, with my API key</option><option value="anthropic">Claude, with my API key</option><option value="local">Local or lab server (OpenAI-compatible)</option></select></label><label>Model<input id="hlm" autocomplete="off"></label><label id="hluw">Address<input id="hlu" autocomplete="off"></label><label id="hlkw">API key<input id="hlk" type="password" autocomplete="off"></label></div>
@@ -167,11 +189,13 @@ body{padding-bottom:84px}
     <div class="chips" id="hlq"></div>
   </div>
   <div><form id="hlf"><label><span class="sr">Ask EASY-highlite</span><textarea id="hla" rows="1" placeholder="Ask, analyze or find data"></textarea></label><button class="go" id="hlg">Ask</button><button type="button" id="hlx" hidden>Stop</button></form>
-  <p class="dim" id="dnote" style="margin-top:8px">The model gets group and column names, gene names and summary statistics, never your expression matrix. Sample names and details are sent only for public data sets. Database searches send your search words and gene names. Answers can be wrong, so check them.</p></div>
+  <div class="dim" id="dnote" style="margin-top:8px">Your expression matrix is never sent. Answers can be wrong, so check them.<details><summary>What is sent</summary><p>The model gets group and column names, gene names and summary statistics. Sample names and details are sent only for public data sets. Database searches send your search words and gene names.</p></details></div></div>
 </div></div>
 <div id="tip" hidden></div>
 <script src="stats.js"></script>
 <script src="symbols.js"></script>
+<script src="excel.js"></script>
+<script src="figures.js"></script>
 <script src="highlite.js"></script>
 <script src="app.js"></script>
 </body>
