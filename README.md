@@ -4,7 +4,7 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 
 ## EASY-highlite, the chat at the bottom of the page
@@ -28,6 +28,30 @@ Loading data or looking things up online needs the page to be on a website. Insi
 **Checks on answers.** PMID, GSE and NCT numbers that no search returned are marked as not confirmed. "What was sent and run" under each answer shows every step. Answers can still be wrong.
 
 **Never put an API key in these files:** everything on GitHub Pages is public.
+
+## Opening data from a link
+
+The page accepts the same links as the EASY URL app, so shared data opens directly:
+
+```
+https://shawlab-moffitt.github.io/EASY-Highlite/?expr=EXPRESSION_URL&meta=SAMPLE_TABLE_URL&feature=CellType&proj=NAME
+```
+
+| Parameter | Meaning |
+|---|---|
+| `expr`, `meta` | https addresses of the expression matrix and the sample table (.txt, .tsv, .csv, .gz or .zip) |
+| `gseid` or `recount` | a GEO series, or an SRA project or TCGA code, instead of `expr` and `meta` |
+| `feature` | sample table column to compare by |
+| `a`, `b` | the two groups to compare (new here) |
+| `subset` | column to offer under Subset samples |
+| `proj` | name to show |
+| `mouse` | mark the data as mouse; otherwise worked out from the gene names |
+
+GitHub links work in any form (`raw`, `blob` or raw.githubusercontent.com), including Git LFS. Other sites work only if they allow other pages to read their files. If an address contains `&` or `+`, encode it as `%26` or `%2B`.
+
+## Gene symbols
+
+Every data set gets gene symbols when it loads. `symbols.js` uses a symbol already in the row name, GENCODE for Ensembl genes, the platform table from GEO for array probes, and MyGene.info for RefSeq, Entrez, Ensembl transcript and UniProt IDs. Rows sharing a symbol are merged by their maximum. Array probes without a symbol are left out; other rows keep their ID. The note under Data says what was done. For IDs that need MyGene.info, only the IDs are sent.
 
 ## Agreement with R
 

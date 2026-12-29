@@ -51,9 +51,9 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   <h2>Data</h2>
   <div id="msg" role="status">Loading…</div>
   <details id="load"><summary>Load data</summary>
-    <label>Expression matrix, genes in column 1<input type="file" id="fe" accept=".txt,.tsv,.csv,.gz"></label>
-    <label>Sample table, sample names in column 1<input type="file" id="fm" accept=".txt,.tsv,.csv,.gz"></label>
-    <p class="dim">Tab or comma separated, plain or .gz. Your files are read in this browser and are not uploaded.</p>
+    <label>Expression matrix, genes in column 1<input type="file" id="fe" accept=".txt,.tsv,.csv,.gz,.zip"></label>
+    <label>Sample table, sample names in column 1<input type="file" id="fm" accept=".txt,.tsv,.csv,.gz,.zip"></label>
+    <p class="dim">Tab or comma separated, plain, .gz or .zip. Your files are read in this browser and are not uploaded.</p>
     <label>Or an accession<input id="acc" placeholder="GSE1000 or SRP009615" autocomplete="off"></label>
     <button id="get" type="button">Get from GEO or recount3</button>
     <label>Examples<select id="ex"><option value="jurkat">Jurkat USP7 shRNA, 10 samples</option><option value="chol">TCGA cholangiocarcinoma, 36 samples</option></select></label></details>
@@ -171,6 +171,7 @@ body{padding-bottom:84px}
 </div></div>
 <div id="tip" hidden></div>
 <script src="stats.js"></script>
+<script src="symbols.js"></script>
 <script src="highlite.js"></script>
 <script src="app.js"></script>
 </body>
