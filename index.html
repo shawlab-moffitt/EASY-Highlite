@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>EASY-lite expression analysis</title>
-<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, ssGSEA and GSVA scores, and immune scores. A chat assistant docked at the bottom, EASY-highlite, runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
+<title>EASY-highlite expression analysis</title>
+<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, ssGSEA and GSVA scores, and immune scores. A chat assistant docked at the bottom runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ h1{font-size:clamp(32px,4.4vw,46px)}header p{margin:8px 0 0;max-width:56ch}#hx{d
 @media(max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}.big{justify-content:flex-start;gap:18px}.big b{font-size:27px}}
 </style>
 <header><div class="wrap">
-  <div><h1>EASY-lite</h1><p id="sum">Loading the example data…</p><a id="hx" href="#highlite">Explain this result</a></div>
+  <div><h1>EASY-highlite</h1><p id="sum">Loading the example data…</p><a id="hx" href="#highlite">Explain this result</a></div>
   <div class="big"><div><b id="nup">–</b><span id="lup">up</span></div><div><b id="ndn">–</b><span id="ldn">down</span></div><div><b id="ng">–</b>tested</div></div>
 </div></header>
 <style>
@@ -155,7 +155,7 @@ body{padding-bottom:84px}
 @media(max-width:600px){#dock.open .wrap{max-height:82vh}#dnote{font-size:13px}}
 </style>
 <div id="dock" role="complementary" aria-label="EASY-highlite chat"><div class="wrap">
-  <div id="dh1"><h2>EASY-highlite</h2><button id="dset" type="button" aria-expanded="false">Model</button><button id="dclr" type="button">Clear</button><button id="dmin" type="button">Close</button></div>
+  <div id="dh1"><h2>Chat</h2><button id="dset" type="button" aria-expanded="false">Model</button><button id="dclr" type="button">Clear</button><button id="dmin" type="button">Close</button></div>
   <div id="dbody">
     <div id="hls" class="askb" hidden>
       <div class="row"><label>Service<select id="hlv"><option value="openai">OpenAI, with my API key</option><option value="anthropic">Claude, with my API key</option><option value="local">Local or lab server (OpenAI-compatible)</option></select></label><label>Model<input id="hlm" autocomplete="off"></label><label id="hluw">Address<input id="hlu" autocomplete="off"></label><label id="hlkw">API key<input id="hlk" type="password" autocomplete="off"></label></div>

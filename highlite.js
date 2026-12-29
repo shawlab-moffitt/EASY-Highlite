@@ -1,4 +1,4 @@
-// EASY-highlite: reads EASY-lite results. The summary is computed here with fixed rules and needs no AI.
+// EASY-highlite: reads EASY-highlite results. The summary is computed here with fixed rules and needs no AI.
 // The chat, docked at the bottom, uses a model that calls the page's own analyses and public databases (TOOLS below).
 {
 const $ = i => document.getElementById(i), A = () => EASY.api, esc = s => A().esc(s);
@@ -68,7 +68,7 @@ const geoScore = (f, words) => { const S = (f.samples || []).map(q => q.title).j
 const EU = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/', enc = encodeURIComponent, json = async (u, o) => (await A().net(u, o)).json(), yr = p => p.pubYear || (p.firstPublicationDate || '').slice(0, 4), STAGE = v => /APPROVAL|APPROVED/.test(v) ? 9 : +(/(\d)(?!.*\d)/.exec(v || '')?.[1] || 0), plain = t => { const p = q => new DOMParser().parseFromString(q.replace(/<\/?(p|h\d|br|div|li|title|sec)\b[^>]*>/gi, ' $&'), 'text/html').body.textContent; return p(p(t || '')).replace(/\s+/g, ' ').trim(); }, clean = g => [].concat(g || []).map(x => String(x).replace(/[^A-Za-z0-9._-]/g, '')).filter(Boolean), keep = (id, title, url, used) => { if (!found.has(id)) found.set(id, { id, title, url, used }); else if (used) found.get(id).used = 1; };
 const kit = () => sample ? [...TOOLS.filter(t => !t.web), WEB] : TOOLS;
 
-const SYSTEM = () => `You are EASY-highlite, the assistant inside EASY-lite, a gene expression analysis page. The reader is a biomedical researcher. You can run analyses on the page, find public data sets and papers, load data, and explain results.
+const SYSTEM = () => `You are the assistant inside EASY-highlite, a gene expression analysis page. The reader is a biomedical researcher. You can run analyses on the page, find public data sets and papers, load data, and explain results.
 Doing the work:
 - When asked to analyze, do it with the tools instead of describing how. Carry a request through: for "find and analyze a data set", search, choose the best match, load it, check it, set the groups, run the comparison, then report.
 - After loading data, look at the settings: use already_log2 if values are log2 (usually a largest value under about 30), normalize raw counts, prefer deseq2 for raw counts. If no column fits, read sample_table and use group_samples. Say in one line what you chose and why.

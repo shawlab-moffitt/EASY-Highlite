@@ -1,4 +1,4 @@
-// EASY-lite statistics, plain JavaScript, no libraries.
+// EASY-highlite statistics, plain JavaScript, no libraries.
 // Each function reproduces what shawlab-moffitt/Easy-App gets from R; see test.js for the comparison.
 const StatsFactory = () => {
   const sum = a => { let s = 0; for (const x of a) s += x; return s; }, mean = a => sum(a) / a.length;
