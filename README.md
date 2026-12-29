@@ -11,13 +11,13 @@ To publish it, push this repository and choose Settings, Pages, Deploy from a br
 
 The summary on the Highlite tab uses fixed rules in the browser and no AI. The chat needs a model:
 
-- on your own site, each visitor connects one with the Model button: a Claude or OpenAI API key (kept in the tab's memory, never saved), or an OpenAI-compatible server such as Ollama. A local server must allow requests from the page's address; for Ollama set `OLLAMA_ORIGINS`. The model must support tool calls.
+- on your own site, each visitor connects one with the Model button. OpenAI is preset (`gpt-6-luna`, Chat Completions with reasoning off), so only an API key is needed. "Reason between steps" switches to OpenAI's Responses API. Claude, or an OpenAI-compatible server such as Ollama, also works. The service and model are remembered in the browser; the key never is. A local server must allow requests from the page's address; for Ollama set `OLLAMA_ORIGINS`. The model must support tool calls.
 - inside Claude, it uses the viewer's own Claude account.
 
 | It can | How |
 |---|---|
 | Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, correlations; open any plot |
-| Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies |
+| Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
 

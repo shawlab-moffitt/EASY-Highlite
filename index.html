@@ -158,8 +158,9 @@ body{padding-bottom:84px}
   <div id="dh1"><h2>EASY-highlite</h2><button id="dset" type="button" aria-expanded="false">Model</button><button id="dclr" type="button">Clear</button><button id="dmin" type="button">Close</button></div>
   <div id="dbody">
     <div id="hls" class="askb" hidden>
-      <div class="row"><label>Service<select id="hlv"><option value="anthropic">Claude, with my API key</option><option value="openai">OpenAI, with my API key</option><option value="local">Local or lab server (OpenAI-compatible)</option></select></label><label>Model<input id="hlm" autocomplete="off"></label><label id="hluw">Address<input id="hlu" autocomplete="off"></label><label id="hlkw">API key<input id="hlk" type="password" autocomplete="off"></label></div>
+      <div class="row"><label>Service<select id="hlv"><option value="openai">OpenAI, with my API key</option><option value="anthropic">Claude, with my API key</option><option value="local">Local or lab server (OpenAI-compatible)</option></select></label><label>Model<input id="hlm" autocomplete="off"></label><label id="hluw">Address<input id="hlu" autocomplete="off"></label><label id="hlkw">API key<input id="hlk" type="password" autocomplete="off"></label></div>
       <label class="ck" id="hlwebw"><input type="checkbox" id="hlweb">Also let Claude search the web (Anthropic bills $10 per 1,000 searches, plus tokens)</label>
+      <label class="ck" id="hlthw"><input type="checkbox" id="hlth">Reason between steps (slower and costs more, better for multi-step requests)</label>
       <p class="dim">The key stays in this tab's memory and is gone when you reload. It goes only to the service you choose. Use a key with a spending limit.</p></div>
     <p class="dim" id="hlp"></p>
     <div id="hlt" aria-live="polite"></div>
