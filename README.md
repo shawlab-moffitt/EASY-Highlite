@@ -4,7 +4,7 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 
 ## EASY-highlite, the chat beside the page
@@ -18,7 +18,7 @@ The chat sits on the right in a wide window. Drag its edge to resize it, or use 
 
 | It can | How |
 |---|---|
-| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, correlations; open any plot |
+| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, pathway maps, correlations; open any plot |
 | Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
@@ -61,6 +61,29 @@ The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren 
 
 Counts are turned into FPKM with the package's gene lengths. Genes missing from the data get the sample's average, as in the package; when a gene was renamed, its newer symbol is tried first. The models were trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers. Compare samples rather than reading them as true ages. Human data only.
 
+## Pathway maps
+
+The Pathway map tab draws a pathway as a graph and puts colored boxes beside each gene. It starts with one box, the log2 fold change of group A against group B from limma or DESeq2, and suits any two-group comparison. It can also show one box per group of any sample table column (subtype, treatment, dose, time) or per sample. Only a numbered series such as 0h, 2h, 8h starts with one box per group. Arrows activate, flat red bars inhibit, crossed boxes were not measured. Four sources:
+
+- **WikiPathways**: 950 human pathways with their original layout, in `data/wpmaps.js`. The tab lists those with the most changed genes. An ID that is not included is fetched from wikipathways.org.
+- **Links among my genes**: a gene list, connected by the directed links drawn in those 950 pathways. Hover a link, or save the Excel file, to see which pathways it comes from. Arrows from one loose list of genes to another are left out, because they say nothing about single pairs.
+- **A network I type**: `PDPK1 -> AKT1`, `TBK1 -| AKT1`, `AKT = AKT1, AKT2` for a boxed group. It is laid out automatically.
+- **KEGG or GPML file**: KEGG does not allow other web pages to fetch its maps and its terms do not allow them to be stored here, so save the KGML file from KEGG and open it. KEGG's API is for academic use. Gene IDs that are not in the built-in table are looked up at MyGene.info.
+
+For boxes by group or by sample, colors are a z-score against all samples shown, the change from the reference group, or low to high within each gene. Up to two more tables (protein, phosphosites, kinase activity) add rows of boxes; their columns are sample names or group names. When a gene has several rows in such a table, the most variable one is used and named on hover.
+
+Colors show the data, but arrows come from the pathway. An arrow does not mean that the data show activation.
+
+WikiPathways sometimes gives a gene its nickname's other gene. 48 nodes in 35 pathways were corrected after checking what they are linked to: PDK1 to PDPK1 next to AKT and PI3K, MST1 to STK4 in Hippo pathways, and p38, MEK1, TAK1, ASK1, p53, GR, ER, AR and PSA in single pathways. Others may remain; hovering a gene shows which symbol its values come from.
+
+The Heatmap tab can draw the same genes. It has a green, black and red palette, and separates row clusters with dashed lines.
+
+## Methods page
+
+When a column is first chosen, a group named like a control (control, vehicle, DMSO, normal, WT, 0h) becomes the reference; change it under Comparison.
+
+The Methods tab writes a methods paragraph for the current analysis, with numbered references, from the settings on the page and the tabs that were opened. It can be copied, saved as text, or its references saved as a .ris file for EndNote or Zotero. Below it, every method is described with links to its papers. References and PMIDs were taken from PubMed records; Benjamini and Hochberg 1995 is not in PubMed and has a DOI instead. The page cannot know how the expression values were made, so add that yourself.
+
 ## Saving figures
 
 Every figure has PNG, SVG and PDF buttons under it. All three come from the same drawing, on a white background even in dark mode. PNG is 384 dpi. SVG and PDF keep lines, points and text as shapes that can be edited; only a heatmap with more than 30,000 cells is stored as a picture. PDFs embed the Inter font. Hover details such as sample names are left out of the files, but a heatmap still shows the sample names printed on it.
@@ -69,7 +92,7 @@ Every figure has PNG, SVG and PDF buttons under it. All three come from the same
 
 The Scatter tab plots any two of: a gene, a sample table column, RNA age, age acceleration or an immune score. Two sets of numbers give a scatter plot with a correlation, numbers and groups give box plots, and two sets of groups give a table of counts with a chi-square test.
 
-GSEA, Pathways, RNA age and Scatter save Excel workbooks. A second sheet, About, records the data set, comparison, settings and date. Gene names are stored as text, so Excel does not turn names such as MARCH1 into dates.
+GSEA, Pathways, Pathway map, RNA age and Scatter save Excel workbooks. A second sheet, About, records the data set, comparison, settings and date. Gene names are stored as text, so Excel does not turn names such as MARCH1 into dates.
 
 ## Agreement with R
 
@@ -90,4 +113,4 @@ Differences from EASY: DESeq2 is fitted on the two groups being compared, not on
 
 ## Third-party content
 
-`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). `data/rnaage.js`, `data/rnaagec.js` and `data/genelen.js` hold coefficients and gene lengths from RNAAgeCalc (GPL-2). `data/font.js` holds the Inter font (SIL Open Font License 1.1). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.
+`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). `data/rnaage.js`, `data/rnaagec.js` and `data/genelen.js` hold coefficients and gene lengths from RNAAgeCalc (GPL-2). `data/wpmaps.js` holds WikiPathways content (CC0; please cite WikiPathways). `data/font.js` holds the Inter font (SIL Open Font License 1.1). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.

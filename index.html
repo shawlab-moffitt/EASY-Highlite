@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>EASY-highlite expression analysis</title>
-<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, ssGSEA and GSVA scores, and immune scores. A chat assistant docked beside the page runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
+<meta name="claude:search" content="A browser tool for gene and protein expression analysis. Load an expression matrix and a sample table, or a GEO or recount3 accession, compare groups with limma or DESeq2, and explore volcano plots, heatmaps, box plots, GSEA, pathway tests, pathway maps colored by expression, ssGSEA and GSVA scores, and immune scores. A chat assistant docked beside the page runs analyses, searches public data sets and papers, and explains the results. White page with a sky-blue band, orange and blue marks. A light version of the EASY Shiny app; also called a DEG viewer or RNA-seq explorer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +76,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   <label>Cutoff applies to<select id="pt"><option value="adj">Adjusted P (BH)</option><option value="P">P value</option></select></label>
 </aside>
 <div>
-  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a></nav>
+  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a></nav>
   <style>
   #v-highlite{gap:22px}#hlr{display:grid;gap:14px}#hlr p{margin:0;max-width:72ch}.lead{font:600 clamp(20px,2.6vw,26px)/1.25 Outfit,sans-serif;max-width:32em}
   .chk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.chk li{padding-left:26px;position:relative;max-width:74ch}.chk li::before{content:"";position:absolute;left:3px;top:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}.chk .warn::before{background:var(--up);border-color:var(--up)}.chk .ok::before{background:var(--dn);border-color:var(--dn)}
@@ -96,7 +96,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <div class="row mid"><button id="tp">Previous</button><button id="tn">Next</button><span class="dim" id="ti"></span></div>
   </section>
   <section id="v-heatmap" hidden>
-    <div class="row"><label>Genes<select id="hk"><option value="mad">Most variable (MAD)</option><option value="var">Most variable (variance)</option><option value="cv">Most variable (CV)</option><option value="deg">Top hits of this comparison</option><option value="set">Genes of a gene set</option><option value="list">My gene list</option></select></label><label id="hnw">How many<input type="number" id="hn" value="100" min="2" max="2000"></label><label id="hsw" hidden>Gene set<input id="hs" list="sl" autocomplete="off"></label><label>Clustering<select id="hm"><option>complete</option><option>ward.D</option><option>ward.D2</option><option>average</option><option>single</option></select></label><label>Row clusters<input type="number" id="hq" value="1" min="1" max="12"></label></div>
+    <div class="row"><label>Genes<select id="hk"><option value="mad">Most variable (MAD)</option><option value="var">Most variable (variance)</option><option value="cv">Most variable (CV)</option><option value="deg">Top hits of this comparison</option><option value="set">Genes of a gene set</option><option value="list">My gene list</option></select></label><label id="hnw">How many<input type="number" id="hn" value="100" min="2" max="2000"></label><label id="hsw" hidden>Gene set<input id="hs" list="sl" autocomplete="off"></label><label>Clustering<select id="hm"><option>complete</option><option>ward.D</option><option>ward.D2</option><option>average</option><option>single</option></select></label><label>Row clusters<input type="number" id="hq" value="1" min="1" max="12"></label><label>Colors<select id="hp"><option value="bo">Blue to orange</option><option value="br">Blue, white, red</option><option value="gkr">Green, black, red</option></select></label></div>
     <div class="row"><label class="ck"><input type="checkbox" id="hc" checked>Cluster samples</label><label class="ck"><input type="checkbox" id="ha">Average by group</label><button id="hcsv">Save values</button></div>
     <label id="hlw" hidden>Gene list<textarea id="hl" rows="2">USP7, MYC, BNIP3, PFKFB4, AK4, SH3BP5, POLG, LDHA, PGK1, VEGFA</textarea></label>
     <div class="plot"><canvas id="ch" role="img" aria-label="Clustered heatmap of row z-scores"></canvas></div><p class="dim" id="hi"></p>
@@ -116,6 +116,25 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <p class="dim" id="pi"></p><div class="plot" id="sp"></div>
     <div class="scroll"><table><thead><tr><th>Gene set</th><th>Hits</th><th>Fold</th><th>P</th><th>FDR</th><th class="l">Genes</th></tr></thead><tbody id="pb"></tbody></table></div>
     <details id="enr"><summary>Use live Enrichr libraries instead</summary><div class="row"><label style="flex-basis:260px">Library<select id="el"></select></label><button id="eg">Send gene list to Enrichr</button></div><p class="dim">This sends the gene names, and nothing else, to maayanlab.cloud.</p></details>
+  </section>
+  <style>#pmp{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:6px}#pmp:empty{border:0}#pmp [data-g]{cursor:pointer}#pmtop{align-items:center}#v-map textarea{font-size:15px}</style>
+  <section id="v-map" hidden>
+    <div class="row"><label>Pathway from<select id="pmk"><option value="wiki">WikiPathways</option><option value="genes">Links among my genes</option><option value="own">A network I type</option><option value="file">KEGG or GPML file</option></select></label><label id="pmww" style="flex-basis:300px">Pathway name or ID<input id="pmw" list="pml" autocomplete="off" placeholder="MAPK signaling"></label></div><datalist id="pml"></datalist>
+    <div class="chips" id="pmtop"></div>
+    <div id="pmgw" hidden><label>Genes, up to 150<textarea id="pmg" rows="2"></textarea></label><div class="row mid" style="margin-top:8px"><button type="button" id="pmgt">Use the top hits of this comparison</button><label class="ck"><input type="checkbox" id="pmga" checked>Add genes that connect them</label></div></div>
+    <div id="pmtw" class="two" hidden><label>Links, one per line<textarea id="pmt" rows="9" spellcheck="false">AKT = AKT1, AKT2
+mTORC1 = MTOR, RPTOR
+PDPK1 -> SGK1, PRKACA, AKT, RPS6KB1
+SGK1 -> MAPK1 -> CDK1 -> CSNK2A1
+MAPK1 -> ATR
+PRKACA -> AURKA -| GSK3B
+TBK1 -| AKT -> mTORC1 -> RPS6KB1 -| GSK3B
+mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value="Kinase network" autocomplete="off"></label><p class="dim">A -&gt; B activates, A -| B inhibits, A -- B is a plain link. "Name = A, B" draws a box around genes. Three tab-separated columns also work: gene, activates or inhibits, gene.</p></div></div>
+    <div id="pmfw" class="two" hidden><div><label>Pathway file, .xml or .gpml<input type="file" id="pmf" accept=".xml,.kgml,.gpml,.txt,.gz,.zip"></label><label>Or paste its text<textarea id="pmpa" rows="2" spellcheck="false"></textarea></label></div><div><label>KEGG pathway ID<input id="pmke" placeholder="hsa04151" autocomplete="off"></label><p><a id="pmkl" href="https://www.kegg.jp/kegg/pathway.html" target="_blank" rel="noopener noreferrer">Find a pathway at KEGG</a></p><p class="dim">KEGG does not let other pages fetch its maps. Type an ID, open the link, save that page with Cmd+S or Ctrl+S, then choose the file here. KEGG's download service is for academic use; other use needs a license from KEGG.</p></div></div>
+    <div class="row"><label style="flex-basis:220px">Boxes show<select id="pmb"></select></label><label id="pmow" style="flex-basis:220px">Groups shown, in order<input id="pmo" autocomplete="off"></label><label id="pmcw">Colors show<select id="pmc"><option value="z">z-score</option><option value="fc">Change from the reference</option><option value="low">Low to high in each gene</option></select></label><label id="pmqw">Palette<select id="pmq"><option value="bo">Blue to orange</option><option value="br">Blue, white, red</option><option value="gkr">Green, black, red</option></select></label><label id="pmlw">Color limit<input type="number" id="pml2" value="1.5" min="0.1" step="0.5"></label><label id="pmnw" hidden>Boxes with several genes<select id="pmn"><option value="top">Highest expressed gene</option><option value="var">Most changing gene</option><option value="mean">Average of the genes</option></select></label><label>Size<select id="pmz"><option value="">Readable</option><option value="fit">Fit the width</option><option value="1">100%</option><option value="1.5">150%</option></select></label></div>
+    <details><summary>Add rows for protein, phospho or activity data</summary><div class="row"><label>Name of row 1<input id="pmx" value="Expression" maxlength="30"></label><label style="flex-basis:260px">Table, genes in column 1<input type="file" id="pmla" accept=".txt,.tsv,.csv,.gz,.zip"></label></div><p class="dim" id="pmli"></p><div id="pmll" style="display:grid;gap:10px"></div><p class="dim">Up to two more tables. Column headers are the sample names or the group names. Genes missing from a table get crossed boxes.</p></details>
+    <p class="dim" id="pmi" role="status"></p><div class="plot" id="pmp"></div>
+    <div class="row mid"><button id="pmh" type="button" disabled>Open these genes in the heatmap</button><button id="pmxl" type="button" disabled>Save Excel</button><span class="dim">Hover for values. Click a gene to open its box plot.</span></div>
   </section>
   <section id="v-scores" hidden>
     <div class="row"><label id="smw">Score<select id="sm"><option value="ssgsea">ssGSEA</option><option value="gsva">GSVA</option><option value="zscore">Combined z-score</option><option value="plage">PLAGE</option></select></label><label id="scw" style="flex-basis:220px">Gene sets<select class="coll" id="sc"></select></label><label id="snw">Rows in heatmap<input type="number" id="sn" value="25" min="2" max="200"></label><label class="ck"><input type="checkbox" id="sa">Average by group</label><button id="scsv">Save scores</button><button data-png="cs">Save heatmap</button></div>
@@ -139,6 +158,8 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <p class="dim" id="xi"></p><div class="plot" id="sx"></div>
     <p class="dim">Two sets of numbers give a scatter plot, numbers and groups give box plots, and two sets of groups give a table of counts.</p>
   </section>
+  <style>.mtx{background:var(--soft);border-radius:8px;padding:16px 20px}.mtx p{margin:0 0 12px;max-width:78ch}.mtx h3{margin:16px 0 8px;font-size:16px}.mtx ol,.mrf{margin:0;padding-left:28px;font-size:14px;display:grid;gap:5px;overflow-wrap:anywhere}.mgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px 32px}.mgd section{display:block}.mgd p{margin:6px 0 0;font-size:15px}@container page (max-width:480px){.mgd{grid-template-columns:minmax(0,1fr)}}#mth{display:grid;gap:14px}</style>
+  <section id="v-methods" hidden><div id="mth"></div></section>
   <section id="v-data" hidden>
     <div class="plot"><canvas id="cd" role="img" aria-label="Distribution of log2 values in each sample"></canvas></div>
     <div class="two"><div><h3>Split a column</h3><div class="row"><label>Column<select id="spc"></select></label><label>At<input id="spd" value="_" maxlength="5"></label></div><button id="spg">Split into new columns</button></div>
@@ -151,9 +172,9 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
 </main>
 <style>#about{background:var(--soft)}#about .wrap{padding-block:26px 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}#about p{margin:6px 0 0;font-size:15px}</style>
 <div id="about"><div class="wrap">
-  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. RNA age is RNAAgeCalc. All of it is JavaScript written to match the R packages.</p></div>
+  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. RNA age is RNAAgeCalc. All of it is JavaScript written to match the R packages. The <a href="#methods">Methods page</a> has the details and the papers.</p></div>
   <div><h2>Good to know</h2><p>ESTIMATE purity was calibrated on Affymetrix tumor data. Built-in gene sets are human; mouse genes are matched through their human orthologs. P values from GSEA cannot go below one over the number of permutations.</p></div>
-  <div><h2>Source</h2><p>A light version of <a href="https://github.com/shawlab-moffitt/Easy-App">shawlab-moffitt/Easy-App</a>. Please cite Obermayer et al., Biology 2022, 11(2):260.</p></div>
+  <div><h2>Source</h2><p>A light version of <a href="https://github.com/shawlab-moffitt/Easy-App">shawlab-moffitt/Easy-App</a>. Please cite Obermayer et al., Biology 2022, 11(2):260. Pathway maps are from <a href="https://www.wikipathways.org" target="_blank" rel="noopener noreferrer">WikiPathways</a> (CC0).</p></div>
 </div></div>
 <style>
 body{padding-bottom:84px}
@@ -196,6 +217,8 @@ body{padding-bottom:84px}
 <script src="symbols.js"></script>
 <script src="excel.js"></script>
 <script src="figures.js"></script>
+<script src="pathmap.js"></script>
+<script src="methods.js"></script>
 <script src="highlite.js"></script>
 <script src="app.js"></script>
 </body>
