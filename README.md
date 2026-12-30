@@ -4,7 +4,7 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 
 ## EASY-highlite, the chat beside the page
@@ -77,6 +77,14 @@ Colors show the data, but arrows come from the pathway. An arrow does not mean t
 WikiPathways sometimes gives a gene its nickname's other gene. 48 nodes in 35 pathways were corrected after checking what they are linked to: PDK1 to PDPK1 next to AKT and PI3K, MST1 to STK4 in Hippo pathways, and p38, MEK1, TAK1, ASK1, p53, GR, ER, AR and PSA in single pathways. Others may remain; hovering a gene shows which symbol its values come from.
 
 The Heatmap tab can draw the same genes. It has a green, black and red palette, and separates row clusters with dashed lines.
+
+## Report
+
+Every section has an **Add to report** button: under each figure, beside the gene table and the Highlite overview, and under each chat answer. The chat can also add a view when asked. Each part brings its figure, caption, main table and methods. Adding the same part again updates it. Parts from different comparisons or data sets can sit in one report, and each is labeled.
+
+The Report tab collects them. Parts can be moved, removed and given a note. The summary is written with fixed rules from the parts added; it can be edited, or rewritten by the model connected in the chat. That sends the captions, tables and notes in the report, not the expression matrix. Numbers in a rewritten summary that are not in the results are pointed out, and the report says which model was used.
+
+Reports are saved as Word or as one web page file, or printed to PDF, with the methods and references for the parts included. A report is kept only until the page is reloaded.
 
 ## Methods page
 

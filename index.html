@@ -76,14 +76,14 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   <label>Cutoff applies to<select id="pt"><option value="adj">Adjusted P (BH)</option><option value="P">P value</option></select></label>
 </aside>
 <div>
-  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a></nav>
+  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a></nav>
   <style>
   #v-highlite{gap:22px}#hlr{display:grid;gap:14px}#hlr p{margin:0;max-width:72ch}.lead{font:600 clamp(20px,2.6vw,26px)/1.25 Outfit,sans-serif;max-width:32em}
   .chk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.chk li{padding-left:26px;position:relative;max-width:74ch}.chk li::before{content:"";position:absolute;left:3px;top:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}.chk .warn::before{background:var(--up);border-color:var(--up)}.chk .ok::before{background:var(--dn);border-color:var(--dn)}
   </style>
   <section id="v-highlite" hidden>
     <div id="hlr" aria-live="polite"><p class="dim">Reading the results…</p></div>
-    <button class="go" id="hlo" type="button" style="justify-self:start">Ask about these results</button>
+    <div class="row mid"><button class="go" id="hlo" type="button">Ask about these results</button><button type="button" data-add="hl">Add to report</button></div>
   </section>
   <section id="v-volcano">
     <div class="row"><label>Plot<select id="vk"><option value="v">Volcano</option><option value="m">MA plot</option><option value="s">Average expression, A against B</option></select></label><label>Label top hits per side<input type="number" id="vn" value="10" min="0" max="50"></label><label>Also label these genes<input id="vg" placeholder="USP7, MYC"></label></div>
@@ -91,7 +91,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <p class="dim">Hover for values. Click a gene to open its box plot.</p>
   </section>
   <section id="v-genes" hidden>
-    <div class="row"><label>Find a gene<input id="tq" type="search"></label><label class="ck"><input type="checkbox" id="ts">Only genes passing the cutoffs</label><button id="tcsv">Save all as CSV</button><button id="tgmt">Save hits as GMT</button></div>
+    <div class="row"><label>Find a gene<input id="tq" type="search"></label><label class="ck"><input type="checkbox" id="ts">Only genes passing the cutoffs</label><button id="tcsv">Save all as CSV</button><button id="tgmt">Save hits as GMT</button><button type="button" data-add="tb">Add to report</button></div>
     <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
     <div class="row mid"><button id="tp">Previous</button><button id="tn">Next</button><span class="dim" id="ti"></span></div>
   </section>
@@ -160,6 +160,18 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
   </section>
   <style>.mtx{background:var(--soft);border-radius:8px;padding:16px 20px}.mtx p{margin:0 0 12px;max-width:78ch}.mtx h3{margin:16px 0 8px;font-size:16px}.mtx ol,.mrf{margin:0;padding-left:28px;font-size:14px;display:grid;gap:5px;overflow-wrap:anywhere}.mgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px 32px}.mgd section{display:block}.mgd p{margin:6px 0 0;font-size:15px}@container page (max-width:480px){.mgd{grid-template-columns:minmax(0,1fr)}}#mth{display:grid;gap:14px}</style>
   <section id="v-methods" hidden><div id="mth"></div></section>
+  <style>#rps{font-size:15px}.rcard{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}.rhead{display:flex;gap:12px;justify-content:space-between;align-items:start}.rhead h3{overflow-wrap:anywhere}.rbt{display:flex;gap:6px;flex:none}.rbt button{min-height:36px;padding:4px 11px;font-size:14px}.rfig{background:#fff;border-radius:6px;max-height:420px;overflow:auto}.rfig svg{max-width:100%;height:auto}.rtx>*{margin:0 0 8px}#rpt,#rpb{display:grid;gap:16px}#rpb h2{margin-top:6px}</style>
+  <section id="v-report" hidden>
+    <div id="rpe"><h2>Report</h2><p>Nothing here yet. Press <b>Add to report</b> under any figure or table, or under a chat answer. Each part brings its caption, its main numbers and its methods, and the summary writes itself as you add them.</p></div>
+    <div id="rpb" hidden>
+      <label>Report title<input id="rpti" autocomplete="off" placeholder="Expression analysis report"></label>
+      <div><label>Summary<textarea id="rps" rows="8"></textarea></label><p class="dim" id="rpsi" role="status" style="margin:6px 0 8px"></p><div class="row mid"><button type="button" id="rpw">Rewrite with the chat's model</button><button type="button" id="rpa" hidden>Go back to the automatic summary</button><span class="dim">Rewriting sends the results, tables and your notes shown here, not the expression matrix.</span></div></div>
+      <h2>Results</h2><div id="rpt"></div>
+      <label class="ck"><input type="checkbox" id="rpm" checked>Add the methods and references for these results</label>
+      <div class="row mid"><button class="go" type="button" id="rpd">Save as Word</button><button type="button" id="rph">Save as web page</button><button type="button" id="rpp">Print or save as PDF</button><button type="button" id="rpc">Clear report</button></div>
+      <p class="dim" id="rpo" role="status">The report stays in this tab until you reload the page, so save it before you leave.</p>
+    </div>
+  </section>
   <section id="v-data" hidden>
     <div class="plot"><canvas id="cd" role="img" aria-label="Distribution of log2 values in each sample"></canvas></div>
     <div class="two"><div><h3>Split a column</h3><div class="row"><label>Column<select id="spc"></select></label><label>At<input id="spd" value="_" maxlength="5"></label></div><button id="spg">Split into new columns</button></div>
@@ -192,7 +204,7 @@ body{padding-bottom:84px}
 #dgrip{position:absolute;z-index:1;touch-action:none}#dock:not(.right) #dgrip{inset:-9px 0 auto;height:14px;cursor:ns-resize}#dock.right #dgrip{inset:0 auto 0 -9px;width:14px;cursor:ew-resize}#dock:not(.open) #dgrip{display:none}
 #dgrip::after{content:"";position:absolute;inset:0;margin:auto;border-radius:3px;background:var(--dim);opacity:.55}#dock:not(.right) #dgrip::after{width:44px;height:5px;translate:0 1px}#dock.right #dgrip::after{width:5px;height:44px;translate:1px 0}#dgrip:hover::after,#dgrip:focus-visible::after,.sizing #dgrip::after{background:var(--dn);opacity:1}#dgrip:focus-visible{outline:none}.sizing{user-select:none}
 #dopen{position:fixed;right:16px;bottom:16px;z-index:8;box-shadow:0 4px 16px light-dark(#10223a44,#000a)}#dh1 .ic{padding:6px 9px;display:grid;place-items:center}#dnote details{border:0;padding:0;margin-top:2px}#dnote summary{font-size:13px;min-height:24px}#dnote details>p{margin:4px 0 0}
-.saves{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-6px}.saves button{min-height:36px;padding:4px 12px;font-size:14px}.saves span{margin-right:4px}
+.saves{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-6px}.saves button{min-height:36px;padding:4px 12px;font-size:14px}.saves span{margin-right:4px}.saves .add{border-color:var(--dn);margin-right:10px}
 @media(max-width:600px){#dock.open .wrap{max-height:var(--dh,82vh)}#dnote{font-size:13px}}
 </style>
 </div>
@@ -219,6 +231,7 @@ body{padding-bottom:84px}
 <script src="figures.js"></script>
 <script src="pathmap.js"></script>
 <script src="methods.js"></script>
+<script src="report.js"></script>
 <script src="highlite.js"></script>
 <script src="app.js"></script>
 </body>
