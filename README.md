@@ -4,8 +4,9 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
+- `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
 
 ## EASY-highlite, the chat beside the page
 
@@ -57,18 +58,18 @@ Every data set gets gene symbols when it loads. `symbols.js` uses a symbol alrea
 
 ## RNA age
 
-The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren and Kuan, PLOS ONE 2020): 26 tissues and an all-tissue model, eight gene signatures, all donors or Caucasian donors. It shows the score against any sample table column and tests it against all of them. With a chronological age for more than 30 samples it also gives age acceleration, the residual from the fitted line.
+The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren and Kuan, PLOS ONE 2020, PMID 32750074): 26 tissues and an all-tissue model, eight gene signatures, all donors or Caucasian donors. It shows the score against any sample table column and tests it against all of them. With a chronological age for more than 30 samples it also gives age acceleration, the residual from the fitted line.
 
 Counts are turned into FPKM with the package's gene lengths. Genes missing from the data get the sample's average, as in the package; when a gene was renamed, its newer symbol is tried first. The models were trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers. Compare samples rather than reading them as true ages. Human data only.
 
 ## Pathway maps
 
-The Pathway map tab draws a pathway as a graph and puts colored boxes beside each gene. It starts with one box, the log2 fold change of group A against group B from limma or DESeq2, and suits any two-group comparison. It can also show one box per group of any sample table column (subtype, treatment, dose, time) or per sample. Only a numbered series such as 0h, 2h, 8h starts with one box per group. Arrows activate, flat red bars inhibit, crossed boxes were not measured. Four sources:
+The Pathway map tab draws a pathway as a graph and puts colored boxes beside each gene. It starts with one box, the log2 fold change of group A against group B from limma or DESeq2, and suits any two-group comparison. It can also show one box per group of any sample table column (subtype, treatment, dose, time) or per sample. Only a numbered series such as 0h, 2h, 8h starts with one box per group. Dark arrows activate, flat red bars inhibit, and grey arrows modify or convert (a direction without a stated effect, such as a phosphorylation in KEGG). Crossed boxes were not measured. Four sources:
 
 - **WikiPathways**: 950 human pathways with their original layout, in `data/wpmaps.js`. The tab lists those with the most changed genes. An ID that is not included is fetched from wikipathways.org.
 - **Links among my genes**: a gene list, connected by the directed links drawn in those 950 pathways. Hover a link, or save the Excel file, to see which pathways it comes from. Arrows from one loose list of genes to another are left out, because they say nothing about single pairs.
 - **A network I type**: `PDPK1 -> AKT1`, `TBK1 -| AKT1`, `AKT = AKT1, AKT2` for a boxed group. It is laid out automatically.
-- **KEGG or GPML file**: KEGG does not allow other web pages to fetch its maps and its terms do not allow them to be stored here, so save the KGML file from KEGG and open it. KEGG's API is for academic use. Gene IDs that are not in the built-in table are looked up at MyGene.info.
+- **KEGG, or my own files**: the list holds 13 KEGG maps that the Bioconductor package [KEGGgraph](https://github.com/Accio/KEGGgraph) carries as examples (PMID 19307239). They are read from that package's repository when opened and are not stored here. Eleven of them date from 2008 or 2009, and the year is shown on the map. For current KEGG maps, open your own KGML files, several at once or as a zip; `tools/get_kegg_maps.R` downloads a list of them for academic users. KEGG does not allow other web pages to fetch its maps, its download service is for academic use, and it asks academic users who provide services with KEGG to get a license, so do not add KEGG files to this repository. WikiPathways .gpml files open the same way. Gene IDs that are not in the built-in table are looked up at MyGene.info.
 
 For boxes by group or by sample, colors are a z-score against all samples shown, the change from the reference group, or low to high within each gene. Up to two more tables (protein, phosphosites, kinase activity) add rows of boxes; their columns are sample names or group names. When a gene has several rows in such a table, the most variable one is used and named on hover.
 
@@ -86,11 +87,17 @@ The Report tab collects them. Parts can be moved, removed and given a note. The 
 
 Reports are saved as Word or as one web page file, or printed to PDF, with the methods and references for the parts included. A report is kept only until the page is reloaded.
 
+## Checking citations
+
+Every cited paper should carry a PMID. After each chat answer the page looks up its PMIDs and DOIs in PubMed and lists the papers with authors, title and journal. It points out a PMID that does not exist, a retracted paper, a PMID that belongs to another author or year than the text says, a paper named without a PMID, and preprints, which have only a DOI. A button asks the chat to correct them. The same check runs on the summary, notes and chat answers of a report, and the saved file lists the papers with the result and the date. The Methods tab can check its whole reference list.
+
+A PMID that exists does not prove that the paper supports the sentence, so read the title. Only PMIDs and DOIs are sent, to NCBI and Crossref. Inside Claude, PubMed cannot be reached, and the papers are listed with links instead.
+
 ## Methods page
 
 When a column is first chosen, a group named like a control (control, vehicle, DMSO, normal, WT, 0h) becomes the reference; change it under Comparison.
 
-The Methods tab writes a methods paragraph for the current analysis, with numbered references, from the settings on the page and the tabs that were opened. It can be copied, saved as text, or its references saved as a .ris file for EndNote or Zotero. Below it, every method is described with links to its papers. References and PMIDs were taken from PubMed records; Benjamini and Hochberg 1995 is not in PubMed and has a DOI instead. The page cannot know how the expression values were made, so add that yourself.
+The Methods tab writes a methods paragraph for the current analysis, with numbered references, from the settings on the page and the tabs that were opened. It can be copied, saved as text, or its references saved as a .ris file for EndNote or Zotero. Below it, every method is described with links to its papers. References and PMIDs were taken from PubMed records; Benjamini and Hochberg 1995 is not in PubMed, so it has a DOI, and a 2001 paper by the same author with a PMID is cited beside it. The page cannot know how the expression values were made, so add that yourself.
 
 ## Saving figures
 
@@ -121,4 +128,4 @@ Differences from EASY: DESeq2 is fitted on the two groups being compared, not on
 
 ## Third-party content
 
-`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). `data/rnaage.js`, `data/rnaagec.js` and `data/genelen.js` hold coefficients and gene lengths from RNAAgeCalc (GPL-2). `data/wpmaps.js` holds WikiPathways content (CC0; please cite WikiPathways). `data/font.js` holds the Inter font (SIL Open Font License 1.1). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.
+`data/signatures.js` holds marker lists from MCP-counter (GPL-3) and ESTIMATE (GPL-2, via immunedeconv). `data/rnaage.js`, `data/rnaagec.js` and `data/genelen.js` hold coefficients and gene lengths from RNAAgeCalc (GPL-2). `data/wpmaps.js` holds WikiPathways content (CC0; please cite PMID 37941138). `data/font.js` holds the Inter font (SIL Open Font License 1.1). Gene sets come from Easy-App and keep the terms of their sources, such as MSigDB.
