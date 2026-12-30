@@ -4,7 +4,7 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 - `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
 
@@ -19,7 +19,7 @@ The chat sits on the right in a wide window. Drag its edge to resize it, or use 
 
 | It can | How |
 |---|---|
-| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, pathway maps, correlations; open any plot |
+| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, pathway maps, time courses, correlations; open any plot |
 | Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
@@ -62,6 +62,45 @@ The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren 
 
 Counts are turned into FPKM with the package's gene lengths. Genes missing from the data get the sample's average, as in the package; when a gene was renamed, its newer symbol is tried first. The models were trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers. Compare samples rather than reading them as true ages. Human data only.
 
+## Time courses and other designs with three or more groups
+
+The Time course tab compares all groups of a sample table column at once: time points, doses, subtypes or treatment arms.
+
+- **Test:** limma's moderated F-test across all groups and moderated t-tests for every pair, on log2(x + 1), with an optional column to adjust for, such as batch or subject. A gene passes when its FDR is under the cutoff and its highest and lowest groups differ by more than the log2 cutoff, both set in the left panel. Isobaric (TMT) proteomics ratios are compressed, so a lower cutoff such as 0.58 (1.5-fold) often suits them.
+- **Patterns:** the genes that pass are grouped by the shape of their profile, with k-means on z-scored group means. The number of clusters is your choice. This is not WGCNA.
+- **Pathways:** each cluster can be tested against any gene set collection.
+- **Also:** a bar chart of the changes in each comparison, a heatmap by cluster, the profile of one gene, an Excel file, and buttons that open one pair in the other tabs or the genes on a pathway map.
+
+Time points are treated as separate groups. Curves are not fitted. Groups with a single sample are left out at first; add them back in "Groups, in order".
+
+## Kinase activity
+
+The Kinases tab infers the activity of each kinase from the phosphosites it is known to act on, and draws the kinase network.
+
+- **Input:** phosphosite rows named by gene and site, such as `Rps6_S235`, either as the main table or as a second table with the same sample names. The T cell examples bring theirs.
+- **Activity:** the mean log2 intensity of a kinase's measured sites, centered for each site, minus the mean of all sites in the sample. By default the protein's own log2 intensity is subtracted first. Groups are tested with the moderated F-test. This is close to kinase-substrate enrichment analysis (PMID 23532336). The T cell paper used IKAP (PMID 26628587), so values differ.
+- **Check against the paper (0 to 16 h):** of the 11 kinases it names as up, 10 are up here (PDPK1 is not). Of the 6 it names as down, GSK3B (slightly), TBK1, PLK2 and MAPK7 are down, MAPKAPK2 is down mainly at 2 h, and ATR is unchanged. Some of these have only one or two measured sites, so lower "Fewest sites per kinase" to see them.
+- **Network:** "Draw their network" opens the Pathway map with links from kinase to substrate and rows for protein, phosphosites and activity. PhosphoSitePlus does not say whether a site activates or inhibits, so neither do the arrows.
+- **Sites:** `data/kinsub.js` holds sites from [PhosphoSitePlus](https://www.phosphosite.org) (December 2015; Hornbeck 2012, PMID 22135298) under **CC BY-NC-SA 3.0**, not the license of the code: keep the notice in the file and do not use it commercially. The mouse list (10,611 kinase-site pairs) carries sites of all species over to mouse positions, as prepared for the T cell paper, plus 33 rapamycin-sensitive sites from its authors. The human list (9,822 pairs) holds only sites recorded in human proteins.
+
+## The two T cell examples
+
+`data/tcell.js` and `data/raptor.js` hold protein and phosphosite intensities from Tan H et al., Integrative Proteomics and Phosphoproteomics Profiling Reveals Dynamic Signaling Networks and Bioenergetics Pathways Underlying T Cell Activation, Immunity 2017;46:488-503, PMID 28285833, https://doi.org/10.1016/j.immuni.2017.02.010, Data S6.
+
+| Example | Source sheets | Samples | Genes | Phosphosites |
+|---|---|---|---|---|
+| T cell activation proteome | S6A, S6B | wild type at 0, 2, 8 and 16 h, two each | 8,532 | 11,966 rows |
+| Raptor knockout T cell proteome | S6C, S6D | wild type and knockout at 0 and 16 h, two each | 9,168 | 8,771 rows |
+
+- One protein was kept per protein group (the one the authors list first), then the most abundant row per gene or per site. Rows without a gene name were left out. Values were rounded to 5 significant digits.
+- The two unreplicated knockout samples of the first experiment (2 and 16 h) are not included.
+- The phosphosites are added from the Pathway map tab, under "Add rows for protein, phospho or activity data".
+- The values were added by an author of the paper. The article itself is copyright Elsevier, so the BSD license of this code does not cover them; cite the paper when you use them. To leave them out, delete the two files and their two entries in the `ex` menu of `index.html`; the original spreadsheet can still be opened with Load data.
+
+## Excel files and tables without a sample table
+
+An .xlsx file, such as a supplementary table, can be loaded directly. The page finds the sheet, the header row under any title rows (one row, or two when a group such as WT spans the time points below it), the gene column and the sample columns, and works out groups, time points and replicates from the column names. Check and correct them before loading. When a gene has several rows, the most abundant one is kept; for phosphorylation data, choose the site column to keep one row per site. Rows with missing values are left out. "No sample table? Use the column names" does the same for text files.
+
 ## Pathway maps
 
 The Pathway map tab draws a pathway as a graph and puts colored boxes beside each gene. It starts with one box, the log2 fold change of group A against group B from limma or DESeq2, and suits any two-group comparison. It can also show one box per group of any sample table column (subtype, treatment, dose, time) or per sample. Only a numbered series such as 0h, 2h, 8h starts with one box per group. Dark arrows activate, flat red bars inhibit, and grey arrows modify or convert (a direction without a stated effect, such as a phosphorylation in KEGG). Crossed boxes were not measured. Four sources:
@@ -71,7 +110,7 @@ The Pathway map tab draws a pathway as a graph and puts colored boxes beside eac
 - **A network I type**: `PDPK1 -> AKT1`, `TBK1 -| AKT1`, `AKT = AKT1, AKT2` for a boxed group. It is laid out automatically.
 - **KEGG, or my own files**: the list holds 13 KEGG maps that the Bioconductor package [KEGGgraph](https://github.com/Accio/KEGGgraph) carries as examples (PMID 19307239). They are read from that package's repository when opened and are not stored here. Eleven of them date from 2008 or 2009, and the year is shown on the map. For current KEGG maps, open your own KGML files, several at once or as a zip; `tools/get_kegg_maps.R` downloads a list of them for academic users. KEGG does not allow other web pages to fetch its maps, its download service is for academic use, and it asks academic users who provide services with KEGG to get a license, so do not add KEGG files to this repository. WikiPathways .gpml files open the same way. Gene IDs that are not in the built-in table are looked up at MyGene.info.
 
-For boxes by group or by sample, colors are a z-score against all samples shown, the change from the reference group, or low to high within each gene. Up to two more tables (protein, phosphosites, kinase activity) add rows of boxes; their columns are sample names or group names. When a gene has several rows in such a table, the most variable one is used and named on hover.
+For boxes by group or by sample, colors are a z-score against all samples shown, the change from the reference group, or low to high within each gene. Up to two more tables (protein, phosphosites, kinase activity; text or Excel) add rows of boxes; their columns are sample names or group names. When a gene has several rows in such a table, the most variable one is used and named on hover.
 
 Colors show the data, but arrows come from the pathway. An arrow does not mean that the data show activation.
 
@@ -121,6 +160,7 @@ Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, prepr
 | ssGSEA, GSVA, z-score, PLAGE | agree to 2e-6 or better (PLAGE up to sign) |
 | GSEA | enrichment scores identical; NES within 0.04; same 12 of 50 Hallmark sets at FDR 0.05 |
 | MCP-counter, ESTIMATE | agree to about 1e-11 |
+| limma F-test and pairwise tests, four groups, with and without a batch column | F, t and P agree to about 1e-12 |
 | RNAAgeCalc 1.1.2, 94 models, with FPKM, counts and missing genes | agree to 0.0003 years |
 | Wilcoxon, t-test, Kruskal-Wallis, ANOVA, hypergeometric | agree to about 1e-14 |
 

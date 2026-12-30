@@ -23,6 +23,11 @@ const StatsFactory = () => {
   const ranks = x => { const o = Array.from(x.keys()).sort((a, b) => x[a] - x[b]), r = new Float64Array(x.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && x[o[j + 1]] === x[o[i]]) j++; for (let k = i; k <= j; k++) r[o[k]] = (i + j) / 2 + 1; i = j + 1; } return r; };
 
   // ---- limma: lmFit + contrasts.fit + eBayes ----
+  // empirical Bayes prior (fitFDist) and moderated variances
+  function squeeze(s2, df) { const G = s2.length, med = median(s2), z = s2.map(v => Math.log(Math.max(v, 1e-5 * (med || 1)))), e = z.map(v => v - digamma(df / 2) + Math.log(df / 2)), em = mean(e);
+    let ev = 0; for (const v of e) ev += (v - em) ** 2; ev = ev / (G - 1) - trigamma(df / 2);
+    let d0 = Infinity, s0 = mean(s2); if (ev > 0) { d0 = 2 * trigammaInverse(ev); s0 = Math.exp(em + digamma(d0 / 2) - Math.log(d0 / 2)); }
+    return { d0, s0, post: s2.map(v => d0 === Infinity ? s0 : (df * v + d0 * s0) / (df + d0)), dt: Math.min(df + d0, df * G) }; }
   // Y: array of rows (genes) of log2 values; X: design rows (samples), first two columns are groups A and B.
   function inverse(M) { const n = M.length, A = M.map((r, i) => [...r, ...r.map((_, j) => +(i === j))]);
     for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; if (Math.abs(A[p][i]) < 1e-9) throw new Error('The covariates are confounded with the groups or with each other. Remove one and try again.');
@@ -34,11 +39,7 @@ const StatsFactory = () => {
     const u = Math.sqrt(inv[0][0] + inv[1][1] - 2 * inv[0][1]), fc = new Float64Array(G), s2 = new Float64Array(G), ave = new Float64Array(G);
     for (let g = 0; g < G; g++) { const y = Y[g], b = new Float64Array(p); for (let i = 0; i < n; i++) { for (let j = 0; j < p; j++) b[j] += H[i][j] * y[i]; ave[g] += y[i] / n; }
       let r = 0; for (let i = 0; i < n; i++) { let f = 0; for (let j = 0; j < p; j++) f += X[i][j] * b[j]; r += (y[i] - f) ** 2; } s2[g] = r / df; fc[g] = b[0] - b[1]; }
-    // empirical Bayes prior (fitFDist)
-    const med = median(s2), z = s2.map(v => Math.log(Math.max(v, 1e-5 * (med || 1)))), e = z.map(v => v - digamma(df / 2) + Math.log(df / 2)), em = mean(e);
-    let ev = 0; for (const v of e) ev += (v - em) ** 2; ev = ev / (G - 1) - trigamma(df / 2);
-    let d0 = Infinity, s0 = mean(s2); if (ev > 0) { d0 = 2 * trigammaInverse(ev); s0 = Math.exp(em + digamma(d0 / 2) - Math.log(d0 / 2)); }
-    const post = s2.map(v => d0 === Infinity ? s0 : (df * v + d0 * s0) / (df + d0)), dt = Math.min(df + d0, df * G);
+    const { post, dt, d0, s0 } = squeeze(s2, df);
     const t = fc.map((v, g) => v / u / Math.sqrt(post[g])), P = t.map(v => pt2(v, dt));
     // log-odds B (tmixture.vector, proportion 0.01)
     const pr = .01, nt = Math.ceil(pr / 2 * G), q = Math.max(nt / G, pr), top = Float64Array.from(t, Math.abs).sort().reverse(), lo = .01 / s0, hi = 16 / s0; let v0 = 0;
@@ -46,6 +47,15 @@ const StatsFactory = () => {
     const R = (u * u + v0) / (u * u), B = t.map(x => Math.log(pr / (1 - pr)) - Math.log(R) / 2 + (d0 > 1e6 ? x * x * (1 - 1 / R) / 2 : (1 + dt) / 2 * Math.log((x * x + dt) / (x * x / R + dt))));
     return { logFC: fc, AveExpr: ave, t, P, adj: bh(P), B, dfPrior: d0, s2Prior: s0 };
   }
+
+  // ---- three or more groups: limma's moderated F, and moderated t for chosen pairs ----
+  // Y: rows of log2 values; g: group number of each sample, 0 to k - 1; extra: more design columns per sample; pairs: [[i, j], ...] meaning i minus j
+  function limmaF(Y, g, k, extra, pairs) { const n = g.length, X = g.map((v, s) => [...Array.from({ length: k }, (_, i) => +(i === v)), ...(extra?.[s] || [])]), p = X[0].length, G = Y.length, df = n - p; if (df < 1) throw new Error('Each group needs replicates: this design leaves no degrees of freedom.'); const inv = inverse(X[0].map((_, i) => X[0].map((_, j) => sum(X.map(r => r[i] * r[j]))))); if (inv.flat().some(v => !isFinite(v) || Math.abs(v) > 1e8)) throw new Error('The groups and the column to adjust for overlap completely, so they cannot be told apart.');
+    const H = X.map(r => inv.map(v => sum(v.map((q, j) => q * r[j])))), C = Array.from({ length: k - 1 }, (_, i) => Array.from({ length: p }, (_, j) => j === i + 1 ? 1 : j ? 0 : -1)), Si = inverse(C.map(a => C.map(b => { let v = 0; for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) v += a[i] * inv[i][j] * b[j]; return v; }))), s2 = new Float64Array(G), B = [], Q = new Float64Array(G), u = pairs.map(([i, j]) => Math.sqrt(inv[i][i] + inv[j][j] - 2 * inv[i][j]));
+    for (let a = 0; a < G; a++) { const y = Y[a], b = new Float64Array(p); for (let i = 0; i < n; i++) for (let j = 0; j < p; j++) b[j] += H[i][j] * y[i]; let r = 0; for (let i = 0; i < n; i++) { let f = 0; for (let j = 0; j < p; j++) f += X[i][j] * b[j]; r += (y[i] - f) ** 2; } s2[a] = r / df; B.push(b); let q = 0; for (let i = 1; i < k; i++) for (let j = 1; j < k; j++) q += (b[i] - b[0]) * Si[i - 1][j - 1] * (b[j] - b[0]); Q[a] = q / (k - 1); }
+    const { post, dt, d0 } = squeeze(s2, df), F = Q.map((v, a) => v / post[a]), P = F.map(v => pf(v, k - 1, dt)); return { F, P, adj: bh(P), dfPrior: d0, coef: B, pairs: pairs.map(([i, j], c) => { const fc = Float64Array.from(B, b => b[i] - b[j]), t = fc.map((v, a) => v / u[c] / Math.sqrt(post[a])), q = t.map(v => pt2(v, dt)); return { i, j, logFC: fc, t, P: q, adj: bh(q) }; }) }; }
+  // k-means with fixed random starts; Z: rows; returns the group of each row and the centers
+  function kmeans(Z, k, { starts = 12, seed = 7, iter = 60 } = {}) { const n = Z.length, m = Z[0].length, rnd = rng(seed), d2 = (a, b) => { let s = 0; for (let i = 0; i < m; i++) s += (a[i] - b[i]) ** 2; return s; }; let best = null; for (let s = 0; s < starts; s++) { const C = [Z[Math.floor(rnd() * n)].slice()], D = new Float64Array(n).fill(Infinity); while (C.length < k) { let t = 0; for (let i = 0; i < n; i++) { D[i] = Math.min(D[i], d2(Z[i], C[C.length - 1])); t += D[i]; } if (!t) break; let r = rnd() * t, i = 0; while (i < n - 1 && (r -= D[i]) > 0) i++; C.push(Z[i].slice()); } const cut = new Int32Array(n); let cost = 0; for (let q = 0; q < iter; q++) { let moved = 0; cost = 0; for (let i = 0; i < n; i++) { let b = 0, v = Infinity; for (let c = 0; c < C.length; c++) { const w = d2(Z[i], C[c]); if (w < v) { v = w; b = c; } } cost += v; if (cut[i] !== b) { cut[i] = b; moved++; } } if (!moved && q) break; for (let c = 0; c < C.length; c++) { const S = new Float64Array(m); let w = 0; for (let i = 0; i < n; i++) if (cut[i] === c) { w++; for (let j = 0; j < m; j++) S[j] += Z[i][j]; } if (w) C[c] = Array.from(S, v => v / w); } } if (!best || cost < best.cost - 1e-9) best = { cut: cut.slice(), centers: C.map(c => c.slice()), cost }; } return best; }
 
   // ---- normalization ----
   function tmmFactors(cols) {                      // edgeR calcNormFactors(method = "TMM")
@@ -201,7 +211,7 @@ const StatsFactory = () => {
   function rnaAge(Y, at, [icept, coef]) { const n = Y.find(Boolean).length, m = new Float64Array(n), out = new Float64Array(n).fill(icept); let k = 0, used = 0; for (const y of Y) if (y) { k++; for (let j = 0; j < n; j++) m[j] += Math.log2(y[j] + 1); } for (let j = 0; j < n; j++) m[j] /= k; for (const [g, b] of coef) { const y = Y[at(g)]; if (y) used++; for (let j = 0; j < n; j++) out[j] += b * (y ? Math.log2(y[j] + 1) : m[j]); } return { age: out, used, total: coef.length }; }
   // counts (raw or depth-normalized) to FPKM with gene lengths in bp; genes without a length become null
   function fpkm(Y, len) { const n = Y[0].length, t = new Float64Array(n); for (const y of Y) for (let j = 0; j < n; j++) t[j] += y[j]; return Y.map((y, i) => len[i] ? y.map((v, j) => v / (len[i] / 1e3) / (t[j] / 1e6)) : null); }
-  return { corr, tq975, chisq, rnaAge, fpkm, sum, mean, sd, median, mad, bh, ranks, limma, tmmFactors, tmmCpm, quantileNorm, s2n, es, gsea, ssgsea, zscore, wilcox, welch, hclust, pt2, kruskal, anova, hyper, ora, upperQuartile, sizeFactors, deseq2, gsvaRanks, gsvaScore, plage, scores, mcp, estimate, cutree, lowess };
+  return { corr, tq975, chisq, rnaAge, fpkm, limmaF, kmeans, sum, mean, sd, median, mad, bh, ranks, limma, tmmFactors, tmmCpm, quantileNorm, s2n, es, gsea, ssgsea, zscore, wilcox, welch, hclust, pt2, kruskal, anova, hyper, ora, upperQuartile, sizeFactors, deseq2, gsvaRanks, gsvaScore, plage, scores, mcp, estimate, cutree, lowess };
 };
 const Stats = StatsFactory();
 if (typeof module !== 'undefined') module.exports = Stats;
