@@ -51,6 +51,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
 <aside>
   <h2>Data</h2>
   <div id="msg" role="status">Loading…</div>
+  <label id="asw" hidden>Measurement<select id="asy"><option value="">Protein, one row per gene</option><option value="each">Phosphosites, several rows per gene</option></select></label>
   <details id="load"><summary>Load data</summary>
     <label>Expression matrix, genes in column 1<input type="file" id="fe" accept=".txt,.tsv,.csv,.gz,.zip,.xlsx,.xlsm"></label>
     <label>Sample table, sample names in column 1<input type="file" id="fm" accept=".txt,.tsv,.csv,.gz,.zip"></label>
@@ -58,8 +59,9 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <p class="dim">Tab or comma separated, plain, .gz or .zip, or an Excel file such as a supplementary table. Your files are read in this browser and are not uploaded.</p>
     <label>Or an accession<input id="acc" placeholder="GSE1000 or SRP009615" autocomplete="off"></label>
     <button id="get" type="button">Get from GEO or recount3</button>
-    <label>Examples<select id="ex"><option value="jurkat">Jurkat USP7 shRNA, 10 samples</option><option value="chol">TCGA cholangiocarcinoma, 36 samples</option><option value="tcell">T cell activation proteome, 0 to 16 h, 8 samples</option><option value="raptor">Raptor knockout T cell proteome, 8 samples</option></select></label></details>
+    <label>Examples<select id="ex"><option value="tcell">T cell activation, proteome and phosphosites, 0 to 16 h, 8 samples</option><option value="raptor">Raptor knockout T cells, proteome and phosphosites, 8 samples</option><option value="jurkat">Jurkat USP7 shRNA, 10 samples</option><option value="chol">TCGA cholangiocarcinoma, 36 samples</option></select></label></details>
   <details><summary>Normalize and filter</summary>
+    <label>Rows per gene<select id="mrow"><option value="">Detect from the names</option><option value="many">Several: sites, peptides, junctions, probes</option><option value="one">One</option></select></label>
     <label class="ck"><input type="checkbox" id="olog">Values are already log2</label>
     <label class="ck"><input type="checkbox" id="oflr">Raise values below 1 to 1</label>
     <label>Normalize raw counts<select id="onorm"><option value="">No</option><option value="tmm">TMM, then CPM</option><option value="uq">Upper quartile, then CPM</option><option value="sf">DESeq2 size factors</option></select></label>
@@ -79,10 +81,14 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
 <div>
   <style>#imp{background:var(--soft);border-radius:8px;padding:16px 18px;margin-bottom:20px;display:grid;gap:12px}#iml{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 20px;max-height:300px;overflow-y:auto}.imr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}.imr>input{min-height:34px;padding:4px 8px;font-size:14px}.imr label{overflow-wrap:anywhere;font-size:14px}</style>
   <div id="imp" hidden><h2>Load a table: <span id="imn"></span></h2>
-    <div class="row"><label id="imsw">Sheet<select id="ims"></select></label><label>Header is on row<input type="number" id="imh" min="1"></label><label>Gene names<select id="imge"></select></label><label>Site, for phospho data<select id="imsi"></select></label></div>
+    <div class="row"><label id="imsw">Sheet<select id="ims"></select></label><label>Header is on row<input type="number" id="imh" min="1"></label><label>Gene names<select id="imge"></select></label><label>Site, peptide or junction<select id="imsi"></select></label></div>
     <div><p style="margin:0 0 6px;font-weight:500">Sample columns and their groups</p><div id="iml"></div></div><p class="dim" id="imi" role="status"></p>
     <div class="row"><button class="go" type="button" id="img">Load this table</button><button type="button" id="imx">Cancel</button></div></div>
   <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#time">Time course</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#kinases">Kinases</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a></nav>
+  <style>.duo{display:grid;gap:14px 24px}.duo>div{display:grid;gap:10px;align-content:start}.tw2,.lvh{display:none!important}.multi .tw2{display:grid!important}.multi p.tw2{display:block!important}.multi .duo:not(.stack){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.multi .lvh{display:block!important;font:600 15px Outfit,sans-serif;margin:0;padding-bottom:4px;border-bottom:2px solid var(--up)}.multi .tw2 .lvh{border-color:var(--dn)}.multi[data-lv=gene] .tw2,.multi[data-lv=each] .tw1,.multi[data-lv=each] #tci{display:none!important}
+  .multi .duo .saves button{padding:5px 8px;min-height:36px;font-size:14px}.multi .duo:not(.stack) .saves{gap:6px}
+  #mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:18px}#mbar p{margin:0;flex:1 1 220px;align-self:center;font-size:14px}#mbar label{flex:0 1 215px}#mbar select{min-height:38px;padding:5px 8px;font-size:14px}</style>
+  <div id="mbar" hidden><p><strong>Several rows per gene.</strong> <span id="mtx"></span> <span id="mnote"></span></p><label>Summarize each gene by<select id="mhow"><option value="mean">Average of log2 values</option><option value="max">Most intense row</option><option value="var">Most variable row</option><option value="sum">Sum of rows</option></select></label><label id="mvw">Figures show<select id="mview"><option value="both">Both, side by side</option><option value="gene">Summarized to gene only</option><option value="each">Each row only</option></select></label></div>
   <style>
   #v-highlite{gap:22px}#hlr{display:grid;gap:14px}#hlr p{margin:0;max-width:72ch}.lead{font:600 clamp(20px,2.6vw,26px)/1.25 Outfit,sans-serif;max-width:32em}
   .chk{display:grid;gap:8px;margin:0;padding:0;list-style:none}.chk li{padding-left:26px;position:relative;max-width:74ch}.chk li::before{content:"";position:absolute;left:3px;top:7px;width:11px;height:11px;border-radius:50%;border:2px solid var(--dim)}.chk .warn::before{background:var(--up);border-color:var(--up)}.chk .ok::before{background:var(--dn);border-color:var(--dn)}

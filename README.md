@@ -73,6 +73,17 @@ The Time course tab compares all groups of a sample table column at once: time p
 
 Time points are treated as separate groups. Curves are not fitted. Groups with a single sample are left out at first; add them back in "Groups, in order".
 
+## Several rows per gene: sites, peptides, splice junctions
+
+Some data measure a gene many times. The page keeps every row and also makes one value per gene, and shows both side by side.
+
+- **How it is recognized:** row names that hold a gene and a site or junction (`Rps6_S235-S236`, `PKM_chr15:72199-72203`), or a second text column that names the row, after the gene column. Further text columns, such as a peptide sequence or accession, show when you hover. "Rows per gene" under Normalize and filter overrides this: "Several" also keeps apart rows that only repeat a gene name, such as array probes, and "One" switches it off.
+- **What is paired:** volcano and MA plots, gene table (with the number of rows up and down for each gene), heatmap, box plots (every row of the gene with its fold change and 95% interval), and the whole Time course tab. "Figures show" above the figures switches to one side only. Each side is saved and added to the report on its own.
+- **What uses the gene summary:** GSEA, pathway tests, set scores, immune scores and scatter plots, because they need one value per gene and counting rows would favor genes with many. The Pathway map shows both, and the Kinases tab uses every site.
+- **The summary** is the average of the log2 values, the most intense row, the most variable row or the sum. Whole-number counts are summed by default, everything else is averaged.
+- **Repeats:** rows with the same gene and label, such as peptides with the same phosphorylation pattern, become one row, the most intense one.
+- **Limit:** a row can change because the whole gene changes. The page does not yet test the use of a junction relative to its gene.
+
 ## Kinase activity
 
 The Kinases tab infers the activity of each kinase from the phosphosites it is known to act on, and draws the kinase network.
@@ -89,13 +100,16 @@ The Kinases tab infers the activity of each kinase from the phosphosites it is k
 
 | Example | Source sheets | Samples | Genes | Phosphosites |
 |---|---|---|---|---|
-| T cell activation proteome | S6A, S6B | wild type at 0, 2, 8 and 16 h, two each | 8,532 | 11,966 rows |
-| Raptor knockout T cell proteome | S6C, S6D | wild type and knockout at 0 and 16 h, two each | 9,168 | 8,771 rows |
+| T cell activation proteome | S6A, S6B | wild type at 0, 2, 8 and 16 h, two each | 8,532 | 12,210 rows, 3,431 genes |
+| Raptor knockout T cell proteome | S6C, S6D | wild type and knockout at 0 and 16 h, two each | 9,168 | 8,939 rows, 2,643 genes |
 
-- One protein was kept per protein group (the one the authors list first), then the most abundant row per gene or per site. Rows without a gene name were left out. Values were rounded to 5 significant digits.
+- Proteins: the protein the authors list first in each group, then the most abundant row per gene. Phosphosites: every measured peptide, numbered on the first listed protein that holds it; peptides of one gene with the same phosphorylation pattern became one row, the most intense one. A site number that means a different place on another isoform carries the accession, such as `S80(Q3TUE1)`. Rows without a gene name were left out. Values were rounded to 5 significant digits.
+- The tables come from Data S6, which lists a peptide under every gene it could belong to, so related genes such as Gnai1, Gnai2 and Gnai3 can show the same measurement.
 - The two unreplicated knockout samples of the first experiment (2 and 16 h) are not included.
-- The phosphosites are added from the Pathway map tab, under "Add rows for protein, phospho or activity data".
-- The values were added by an author of the paper. The article itself is copyright Elsevier, so the BSD license of this code does not cover them; cite the paper when you use them. To leave them out, delete the two files and their two entries in the `ex` menu of `index.html`; the original spreadsheet can still be opened with Load data.
+- The T cell activation example is the data the page opens with. To open another one, add `?example=raptor`, `?example=jurkat` or `?example=chol` to the address.
+- "Measurement" in the Data panel switches between the proteome and the phosphosites; `?rows=phosphosites` in the address opens the latter.
+- The phosphosites come with the proteome: they are the second row of boxes on the Pathway map and the input of the Kinases tab.
+- The values were added by an author of the paper. The article itself is copyright Elsevier, so the BSD license of this code does not cover them; cite the paper when you use them. To leave them out, delete the two files and their two entries in the `ex` menu of `index.html`, and change `'tcell'` to `'jurkat'` in the two `example(...)` calls of `loadLink` in `app.js`; the original spreadsheet can still be opened with Load data.
 
 ## Excel files and tables without a sample table
 

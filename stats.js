@@ -45,7 +45,7 @@ const StatsFactory = () => {
     const pr = .01, nt = Math.ceil(pr / 2 * G), q = Math.max(nt / G, pr), top = Float64Array.from(t, Math.abs).sort().reverse(), lo = .01 / s0, hi = 16 / s0; let v0 = 0;
     for (let r = 0; r < nt; r++) { const p0 = pt2(top[r], dt), pg = ((r + .5) / G - (1 - q) * p0) / q; let v = 0; if (pg > p0) v = u * u * ((top[r] / qt2(pg, dt)) ** 2 - 1); v0 += Math.min(hi, Math.max(lo, v)) / nt; }
     const R = (u * u + v0) / (u * u), B = t.map(x => Math.log(pr / (1 - pr)) - Math.log(R) / 2 + (d0 > 1e6 ? x * x * (1 - 1 / R) / 2 : (1 + dt) / 2 * Math.log((x * x + dt) / (x * x / R + dt))));
-    return { logFC: fc, AveExpr: ave, t, P, adj: bh(P), B, dfPrior: d0, s2Prior: s0 };
+    return { logFC: fc, AveExpr: ave, t, P, adj: bh(P), B, dfPrior: d0, dfTotal: dt, s2Prior: s0 };
   }
 
   // ---- three or more groups: limma's moderated F, and moderated t for chosen pairs ----
