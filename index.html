@@ -89,7 +89,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <div class="row"><label>What are these data?<select id="imty"><option value="">Choose the kind of data</option><option value="rnaseq">RNA-seq</option><option value="array">Microarray</option><option value="junction">RNA splice junctions</option><option value="psi">RNA exon PSI</option><option value="sdef">RNA splicing deficiency</option><option value="protein">Proteomics</option><option value="phospho">Phosphoproteomics</option><option value="metab">Metabolomics</option><option value="other">Something else</option></select></label><label id="imsw">Sheet<select id="ims"></select></label><label>Header is on row<input type="number" id="imh" min="1"></label><label><span id="imgl">Gene names</span><select id="imge"></select></label><label>Site, peptide or junction<select id="imsi"></select></label></div>
     <div><p style="margin:0 0 6px;font-weight:500">Sample columns and their groups</p><div id="iml"></div></div><p class="dim" id="imi" role="status"></p>
     <div class="row"><button class="go" type="button" id="img">Load this table</button><button type="button" id="imx">Cancel</button></div></div>
-  <nav class="scroll" aria-label="Views"><a href="#plan">Plan</a><a href="#highlite">Highlite</a><a href="#outliers">Outliers</a><a href="#samples">Sample map</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#time">Time course</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#kinases">Kinases</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#models">Models</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a></nav>
+  <nav class="scroll" aria-label="Views"><a href="#plan">Plan</a><a href="#highlite">Highlite</a><a href="#outliers">Outliers</a><a href="#samples">Sample map</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#time">Time course</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#kinases">Kinases</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#models">Models</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a><a href="#library">Add to EASY-Pickings</a></nav>
   <style>.duo{display:grid;gap:14px 24px}.duo>div{display:grid;gap:10px;align-content:start}.tw2,.lvh{display:none!important}.multi .tw2{display:grid!important}.multi p.tw2{display:block!important}.multi .duo:not(.stack){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.multi .lvh{display:block!important;font:600 15px Outfit,sans-serif;margin:0;padding-bottom:4px;border-bottom:2px solid var(--up)}.multi .tw2 .lvh{border-color:var(--dn)}.multi[data-lv=gene] .tw2,.multi[data-lv=each] .tw1,.multi[data-lv=each] #tci{display:none!important}
   .multi .duo .saves button{padding:5px 8px;min-height:36px;font-size:14px}.multi .duo:not(.stack) .saves{gap:6px}
   #mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:18px}#mbar p{margin:0;flex:1 1 220px;align-self:center;font-size:14px}#mbar label{flex:0 1 215px}#mbar select{min-height:38px;padding:5px 8px;font-size:14px}</style>
@@ -256,6 +256,29 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
   <style>.mtx{background:var(--soft);border-radius:8px;padding:16px 20px}.mtx p{margin:0 0 12px;max-width:78ch}.mtx h3{margin:16px 0 8px;font-size:16px}.mtx ol,.mrf{margin:0;padding-left:28px;font-size:14px;display:grid;gap:5px;overflow-wrap:anywhere}.mgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px 32px}.mgd section{display:block}.mgd p{margin:6px 0 0;font-size:15px}@container page (max-width:480px){.mgd{grid-template-columns:minmax(0,1fr)}}#mth{display:grid;gap:14px}</style>
   <section id="v-methods" hidden><div id="mth"></div></section>
   <style>#rps{font-size:15px}.rcard{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}.rhead{display:flex;gap:12px;justify-content:space-between;align-items:start}.rhead h3{overflow-wrap:anywhere}.rbt{display:flex;gap:6px;flex:none}.rbt button{min-height:36px;padding:4px 11px;font-size:14px}.rfig{background:#fff;border-radius:6px;max-height:420px;overflow:auto}.rfig svg{max-width:100%;height:auto}.rtx>*{margin:0 0 8px}#rpt,#rpb{display:grid;gap:16px}#rpb h2{margin-top:6px}</style>
+  <style>#v-library{gap:18px}#v-library h3{margin:6px 0 0}#v-library p{margin:0;max-width:78ch}#lbc2{display:grid;gap:10px}#lbc2 textarea{font-size:15px}.lbs{border:1px solid var(--line);border-radius:8px;padding:8px 14px 14px}.lbs>*+*{margin-top:10px}.lbs summary b{font-weight:600;overflow-wrap:anywhere}.two>label,.two label{align-content:start}</style>
+  <section id="v-library" hidden>
+    <p>Save this result as a study for <a href="https://github.com/shawlab-moffitt/EASY-Pickings" target="_blank" rel="noopener noreferrer">EASY-Pickings</a>, the gene set library. Put the file into its <b>new_studies</b> folder and run <b>update.command</b> there. That adds the sets and rebuilds the whole library.</p>
+    <p class="dim" id="lbno" role="status"></p>
+    <div id="lbb" class="mpan" hidden>
+      <div class="row"><label style="flex:0 1 420px">What to add<select id="lbk"></select></label></div>
+      <h3>Where the data come from</h3>
+      <div class="row"><label style="flex:0 1 170px">PMID of the paper<input id="lb-pmid" inputmode="numeric" autocomplete="off"></label><button type="button" id="lbp">Look it up in PubMed</button><label style="flex:1 1 260px">Public data<input id="lb-data" placeholder="GEO GSE12345" autocomplete="off"></label></div>
+      <p class="dim" id="lbpi" role="status"></p>
+      <div class="row"><label style="flex:2 1 320px">Citation<input id="lb-citation" placeholder="Tan H, Yang K, Li Y, et al. Immunity 2017" autocomplete="off"></label><label style="flex:1 1 170px">Short study name<input id="lb-study" placeholder="tan2017" autocomplete="off"></label></div>
+      <h3>What was compared</h3>
+      <div class="row"><label style="flex:2 1 320px">Cells or tissue, and what was done<input id="lb-cells" placeholder="Jurkat cells (human T-ALL cell line) with an shRNA against USP7" autocomplete="off"></label><label style="flex:1 1 200px">Topic<input id="lb-topic" placeholder="USP7 in T-ALL" autocomplete="off"></label></div>
+      <div class="row" id="lbab"><label><span id="lbal"></span><input id="lb-first" autocomplete="off"></label><label><span id="lbbl"></span><input id="lb-second" autocomplete="off"></label><label>Kind of comparison<select id="lb-kind"></select></label></div>
+      <div class="row"><label>Short name used in the set names<input id="lb-stem" autocomplete="off"></label><label style="flex:2 1 320px">How it was measured<input id="lb-method" autocomplete="off"></label></div>
+      <label>Cautions shown on every card, one per line<textarea id="lb-cautions" rows="2"></textarea></label>
+      <h3>Checks</h3><ul class="chk" id="lbq"></ul>
+      <h3>Gene sets and their meaning</h3><p class="dim" id="lbr"></p>
+      <div class="row mid"><button type="button" id="lbw">Draft the meanings with the chat's model</button><span class="dim" id="lbwi" role="status">This sends the names of the genes, their fold changes and your description. You can also leave the texts empty and write them later.</span></div>
+      <div id="lbc2"></div>
+      <div class="row mid"><button class="go" type="button" id="lbs">Save study file</button><button type="button" id="lbf" hidden>Save into my EASY-Pickings folder</button></div>
+      <p id="lbo" role="status"></p>
+    </div>
+  </section>
   <section id="v-report" hidden>
     <div id="rpe"><h2>Report</h2><p>Nothing here yet. Press <b>Add to report</b> under any figure or table, or under a chat answer. Each part brings its caption, its main numbers and its methods, and the summary writes itself as you add them.</p></div>
     <div id="rpb" hidden>
@@ -323,8 +346,8 @@ body{padding-bottom:84px}
 <div id="tip" hidden></div>
 <script>
 // Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
-window.EASYV = '2026-12-31c'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
-for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
+window.EASYV = '2026-12-31d'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report library highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
 </script>
 </body>
 </html>

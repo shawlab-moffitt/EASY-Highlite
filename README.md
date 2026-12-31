@@ -245,6 +245,17 @@ Choose "EASY-Pickings" in any gene set menu. The page then reads the newest sets
 - **Version:** the methods page, the report and saved workbooks name the version that was read.
 - **Without internet,** or if GitHub does not answer, the page says so. The .gmt files of EASY-Pickings still open with "My .gmt file…".
 
+### Add a result to EASY-Pickings
+
+The tab **Add to EASY-Pickings** saves a finished comparison, or a whole time course, as one study file (`.zip`). Put it into the `new_studies` folder of EASY-Pickings and run `update.command` there; that adds the sets and rebuilds the whole library. In Chrome and Edge, a second button saves the file straight into that folder.
+
+- **The file holds** `study.json` (source, groups, sets and their cards), `all_comparisons.csv` (fold change, P and FDR of every tested gene) and `methods.txt`. It holds no expression values and no sample names.
+- **The sets follow the library's rule:** FDR below 5% and at least 1.5-fold, 10 to 200 genes. The cutoffs in the left panel are not used, so sets from different studies stay comparable.
+- **Time courses** give one set for each pattern, such as `0hr_2hrNC_8hrUP`. Genes with an unclear step are left out.
+- **Needed:** a PMID or a public data number, a citation, the cells and a topic. The page warns about few samples, outliers, a possible batch, and sets that the library already has.
+- **Meaning:** write the cards yourself, leave them empty, or let the chat's model draft them. Drafts are marked with the model's name.
+- **Data types:** RNA-seq, microarray and proteomics for now.
+
 ## Scatter plots and Excel files
 
 The Scatter tab plots any two of: a gene, a sample table column, RNA age, age acceleration or an immune score. Two sets of numbers give a scatter plot with a correlation, numbers and groups give box plots, and two sets of groups give a table of counts with a chi-square test.
