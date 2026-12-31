@@ -235,6 +235,16 @@ The Methods tab writes a methods paragraph for the current analysis, with number
 
 Every figure has PNG, SVG and PDF buttons under it. All three come from the same drawing, on a white background even in dark mode. PNG is 384 dpi. SVG and PDF keep lines, points and text as shapes that can be edited; only a heatmap with more than 30,000 cells is stored as a picture. PDFs embed the Inter font. Hover details such as sample names are left out of the files, but a heatmap still shows the sample names printed on it.
 
+## EASY-Pickings gene sets
+
+Choose "EASY-Pickings" in any gene set menu. The page then reads the newest sets and cards from the [EASY-Pickings repository](https://github.com/shawlab-moffitt/EASY-Pickings) (`agent/cards.json`), once per visit. After a push there, this page needs no update; GitHub can take about five minutes to show the new files. Nothing about your data is sent.
+
+- **Species:** mouse data use the mouse sets and human data the human sets, with no conversion.
+- **Cards:** GSEA, Pathways, Set scores and Time course show what a set means, what else could cause it, what it cannot tell you and what would confirm it. A card says when it is a draft, when the set did not pass, and when the set was made from the study you are looking at.
+- **Chat:** the assistant receives the card with each set that passes, under the collection name `pickings`.
+- **Version:** the methods page, the report and saved workbooks name the version that was read.
+- **Without internet,** or if GitHub does not answer, the page says so. The .gmt files of EASY-Pickings still open with "My .gmt file…".
+
 ## Scatter plots and Excel files
 
 The Scatter tab plots any two of: a gene, a sample table column, RNA age, age acceleration or an immune score. Two sets of numbers give a scatter plot with a correlation, numbers and groups give box plots, and two sets of groups give a table of counts with a chi-square test.
@@ -258,7 +268,7 @@ Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, prepr
 | WGCNA 1.74 with dynamic tree cut, four data sets, nine settings each | topological overlap within 5e-7; same clusters (adjusted Rand index 0.993 or more) |
 | Wilcoxon, t-test, Kruskal-Wallis, ANOVA, hypergeometric | agree to about 1e-14 |
 
-Differences from EASY: DESeq2 is fitted on the two groups being compared, not on all samples; GSEA P values come from up to 10,000 permutations, so they do not go below about 1e-4; mouse genes use human sets through orthologs; recount3 data are read counts for coding and long non-coding genes.
+Differences from EASY: DESeq2 is fitted on the two groups being compared, not on all samples; GSEA P values come from up to 10,000 permutations, so they do not go below about 1e-4; a set gets no P value when fewer than 20 random sets move in its direction, where fgsea also reports none; mouse genes use human sets through orthologs; recount3 data are read counts for coding and long non-coding genes.
 
 ## Third-party content
 

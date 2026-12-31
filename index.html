@@ -38,7 +38,9 @@ h1{font-size:clamp(32px,4.4vw,46px)}header p{margin:8px 0 0;max-width:56ch}#hx{d
 </div></header>
 <style>
 main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px;padding-block:24px 40px}
-aside{display:grid;gap:14px;align-content:start}aside h2{font-size:18px;margin-top:6px}details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;min-height:32px;font-weight:500;font-size:15px}details>*+*{margin-top:10px}
+aside{display:grid;gap:14px;align-content:start}aside h2{font-size:18px;margin-top:6px}details{border-top:1px solid var(--line);padding-top:8px}
+.ep{display:grid;gap:10px;max-width:78ch}.ep:empty{display:none}.ep>p{margin:0}.epc p{margin-bottom:0}.epc{border:1px solid var(--line);border-radius:8px;padding:8px 14px 12px}.epc:not([open]){padding-bottom:8px}.epc>*+*{margin-top:8px}.epc small{font-weight:400;color:var(--dim)}.epw{border-left:3px solid var(--up);padding-left:10px}
+summary{cursor:pointer;min-height:32px;font-weight:500;font-size:15px}details>*+*{margin-top:10px}
 #msg{padding:10px 12px;border-radius:6px;background:var(--soft);font-size:14px}#msg.bad{background:light-dark(#fdeae2,#46241a)}#cov,#subl{max-height:220px;overflow-y:auto}
 nav{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}nav a{flex:none;padding:10px 9px;color:var(--dim);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--up)}@container page (min-width:861px){nav{flex-wrap:wrap}}
 section{display:grid;gap:14px}canvas,svg{display:block}canvas{width:100%}svg{max-width:100%}.plot{position:relative}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}.two>div{display:grid;gap:10px;align-content:start}
@@ -123,7 +125,7 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
       <h3>Patterns</h3><div class="plot" id="tcp"></div>
       <div class="row"><label style="flex:0 1 220px">Heatmap colors<select id="tcq"><option value="bo">Blue to orange</option><option value="br">Blue, white, red</option><option value="gkr">Green, black, red</option></select></label></div>
       <div class="plot"><canvas id="tch" role="img" aria-label="Heatmap of the genes that differ, by cluster. The table holds the same genes."></canvas></div>
-      <h3>Pathways in each cluster</h3><div class="row"><label style="flex:0 1 320px">Gene sets<select class="coll" id="tcgs"></select></label><button type="button" id="tcor">Test every cluster</button></div><p class="dim" id="tcoi" role="status"></p><div class="scroll"><table id="tcot"></table></div>
+      <h3>Pathways in each cluster</h3><div class="row"><label style="flex:0 1 320px">Gene sets<select class="coll" id="tcgs"></select></label><button type="button" id="tcor">Test every cluster</button></div><p class="dim" id="tcoi" role="status"></p><div class="scroll"><table id="tcot"></table></div><div class="ep" id="ept"></div>
       <h3>Genes</h3><div class="row"><label>Show<select id="tcs"></select></label><label>Find a gene<input type="search" id="tcx"></label><label class="ck"><input type="checkbox" id="tca">Also genes that do not pass</label><button type="button" id="tcxl">Save Excel</button><button type="button" id="tcm">Open on a pathway map</button></div>
       <div class="scroll"><table id="tct"></table></div><div class="row mid"><button type="button" id="tcpp">Previous</button><button type="button" id="tcpn">Next</button><span class="dim" id="tcpi"></span></div>
       <div class="row"><label style="flex:0 1 240px">Profile of one gene<input id="tcg" list="gl" autocomplete="off"></label></div><div class="plot" id="tcf"></div>
@@ -153,13 +155,13 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   </section>
   <section id="v-gsea" hidden>
     <div class="row"><label style="flex-basis:220px">Gene sets<select class="coll" id="gs"></select></label><label>Permutations<select id="np"><option>1000</option><option selected>2000</option><option>10000</option></select></label><button class="go" id="run">Run GSEA</button><button id="gxl" disabled>Save Excel</button><button id="gcsv" disabled>Save CSV</button></div>
-    <p class="dim" id="gi"></p><div class="plot" id="se"></div>
+    <p class="dim" id="gi"></p><div class="plot" id="se"></div><div class="ep" id="epg"></div>
     <div class="scroll"><table><thead><tr><th>Gene set</th><th>Genes</th><th>ES</th><th>NES</th><th>P</th><th>FDR</th></tr></thead><tbody id="gb2"></tbody></table></div>
     <div class="row mid"><button id="gp">Previous</button><button id="gn">Next</button><span class="dim" id="gpi"></span></div>
   </section>
   <section id="v-pathways" hidden>
     <div class="row"><label>Genes to test<select id="pd"><option value="1">Higher in A</option><option value="-1">Lower in A</option><option value="0">Both</option></select></label><label style="flex-basis:220px">Gene sets<select class="coll" id="ps"></select></label><label>Bars shown<input type="number" id="pn" value="15" min="3" max="40"></label><button id="pxl" disabled>Save Excel</button><button id="pcsv" disabled>Save CSV</button></div>
-    <p class="dim" id="pi"></p><div class="plot" id="sp"></div>
+    <p class="dim" id="pi"></p><div class="plot" id="sp"></div><div class="ep" id="epp"></div>
     <div class="scroll"><table><thead><tr><th>Gene set</th><th>Hits</th><th>Fold</th><th>P</th><th>FDR</th><th class="l">Genes</th></tr></thead><tbody id="pb"></tbody></table></div>
     <details id="enr"><summary>Use live Enrichr libraries instead</summary><div class="row"><label style="flex-basis:260px">Library<select id="el"></select></label><button id="eg">Send gene list to Enrichr</button></div><p class="dim">This sends the gene names, and nothing else, to maayanlab.cloud.</p></details>
   </section>
@@ -242,7 +244,7 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
     <p class="dim" id="si"></p>
     <div class="plot"><canvas id="cs" role="img" aria-label="Heatmap of scores"></canvas></div>
     <div class="row"><label style="flex-basis:260px">Box plot of<input id="sq" list="sr" autocomplete="off"></label><label>Style<select id="sk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="sw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="st"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label></div><datalist id="sr"></datalist>
-    <div class="plot" id="ss"></div>
+    <div class="plot" id="ss"></div><div class="ep" id="eps"></div>
     <div class="scroll"><table><thead><tr><th>Name</th><th>Genes</th><th>Mean A</th><th>Mean B</th><th>Difference</th><th>P</th><th>FDR</th></tr></thead><tbody id="sb"></tbody></table></div><p class="dim" id="sbi"></p>
   </section>
   <section id="v-scatter" hidden>
@@ -321,7 +323,7 @@ body{padding-bottom:84px}
 <div id="tip" hidden></div>
 <script>
 // Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
-window.EASYV = '2026-12-31b'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+window.EASYV = '2026-12-31c'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
 for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
 </script>
 </body>

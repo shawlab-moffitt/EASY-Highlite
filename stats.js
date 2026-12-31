@@ -112,11 +112,11 @@ const StatsFactory = () => {
     for (const [name, gs] of Object.entries(sets)) { const pos = Int32Array.from(new Set(gs.filter(g => at.has(g)).map(g => at.get(g)))).sort(); if (pos.length >= min && pos.length <= max && pos.length < N) L.push({ name, pos, size: pos.length, ES: es(r, pos) }); }
     const sizes = [...new Set(L.map(s => s.size))], rand = rng(seed), perm = Int32Array.from({ length: N }, (_, i) => i), null_ = new Map();
     sizes.forEach((k, q) => { const z = new Float64Array(nperm), buf = new Int32Array(k); for (let b = 0; b < nperm; b++) { for (let i = 0; i < k; i++) { const j = i + Math.floor(rand() * (N - i)), t = perm[i]; perm[i] = perm[j]; perm[j] = t; buf[i] = perm[i]; } buf.sort(); z[b] = es(r, buf, k); } null_.set(k, z); progress?.((q + 1) / sizes.length); });
-    for (const s of L) { const z = null_.get(s.size), up = s.ES >= 0; let n = 0, m = 0, x = 0; for (const v of z) if (up ? v >= 0 : v <= 0) { n++; m += Math.abs(v); if (Math.abs(v) >= Math.abs(s.ES)) x++; } s.NES = n ? s.ES / (m / n) : NaN; s.P = (1 + x) / (1 + n); }
+    for (const s of L) { const z = null_.get(s.size), up = s.ES >= 0; let n = 0, m = 0, x = 0; for (const v of z) if (up ? v >= 0 : v <= 0) { n++; m += Math.abs(v); if (Math.abs(v) >= Math.abs(s.ES)) x++; } s.few = n < 20; s.NES = s.few ? NaN : s.ES / (m / n); s.P = s.few ? NaN : (1 + x) / (1 + n); } // under 20 random sets in this direction, P could never fall below 0.05: it is left missing, as fgsea does
     const a = bh(L.map(s => s.P)); L.forEach((s, i) => { s.adj = a[i];
       let c = 0, best = -1, bi = 0, NR = 0; for (const p of s.pos) NR += r[p]; for (let i = 0; i < s.size; i++) { c += r[s.pos[i]]; const top = c / NR - (s.pos[i] - i) / (N - s.size), v = s.ES >= 0 ? top : -(top - r[s.pos[i]] / NR); if (v > best) { best = v; bi = i; } }
       s.lead = s.ES >= 0 ? Array.from(s.pos.slice(0, bi + 1), p => genes[p]) : Array.from(s.pos.slice(bi), p => genes[p]).reverse(); });
-    return L.sort((x, y) => x.adj - y.adj || Math.abs(y.NES) - Math.abs(x.NES));
+    return L.sort((x, y) => x.few - y.few || (x.few ? Math.abs(y.ES) - Math.abs(x.ES) : x.adj - y.adj || Math.abs(y.NES) - Math.abs(x.NES)));
   }
 
   // ---- single-sample scores ----
