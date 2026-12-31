@@ -16,6 +16,8 @@ The summary on the Highlite tab uses fixed rules in the browser and no AI. The c
 - on your own site, each visitor connects one with the Model button. OpenAI is preset (`gpt-6-luna`, Chat Completions with reasoning off), so only an API key is needed. "Reason between steps" switches to OpenAI's Responses API. Claude, or an OpenAI-compatible server such as Ollama, also works. The service and model are remembered in the browser; the key never is. A local server must allow requests from the page's address; for Ollama set `OLLAMA_ORIGINS`. The model must support tool calls.
 - inside Claude, it uses the viewer's own Claude account.
 
+The chat knows which tab is open. Each question carries a description of the open panel: its settings, captions, tables and summary numbers, such as the genes, fold changes and links of a pathway map. "What does this mean?" is answered about that panel, and each question shows the panel it was asked from. Single sample values are not sent, and in uploaded data sample names are blanked.
+
 The chat sits on the right in a wide window. Drag its edge to resize it, or use the button at its top to move it to the bottom; it opens at the bottom in windows under 900 pixels. The browser remembers the choice.
 
 | It can | How |

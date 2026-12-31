@@ -314,7 +314,7 @@ body{padding-bottom:84px}
 #dh1{display:flex;gap:8px;align-items:center}#dh1 h2{font-size:18px;flex:1}#dh1 button{min-height:40px;padding:6px 12px;font-size:14px}#dock:not(.open) #dh1,#dock:not(.open) #dbody,#dock:not(.open) #dnote{display:none}
 #dbody{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start}#hlt{display:grid;gap:18px}
 #hlf{display:flex;gap:8px;align-items:end;margin:0}#hlf label{flex:1}#hla{display:block;min-height:44px;max-height:130px;resize:none;margin:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.turn{display:grid;gap:8px;max-width:82ch}.me{justify-self:end;background:var(--soft);padding:9px 14px;border-radius:10px;max-width:60ch;overflow-wrap:anywhere}.ans{overflow-wrap:anywhere}.ans p,.ans ul,.ans ol{margin:0 0 10px}.ans h4{margin:12px 0 6px;font-size:16px}
+.turn{display:grid;gap:8px;max-width:82ch}.me{justify-self:end;background:var(--soft);padding:9px 14px;border-radius:10px;max-width:60ch;overflow-wrap:anywhere}.me .at{display:block;color:var(--dim);font-size:13px;margin-top:4px}.ans{overflow-wrap:anywhere}.ans p,.ans ul,.ans ol{margin:0 0 10px}.ans h4{margin:12px 0 6px;font-size:16px}
 #hlr .lk,.ans .lk,.turn .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:500}#hlr .lk:focus-visible,.turn .lk:focus-visible{outline:3px solid var(--dn)}
 .steps{margin:0;padding:0;list-style:none;font-size:14px;color:var(--dim);display:grid;gap:3px}.steps li::before{content:"✓ "}.steps li.now::before{content:"… "}.steps li.bad::before{content:"✕ "}
 .turn details{font-size:14px}.turn pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:var(--soft);padding:10px;border-radius:6px;max-height:240px;overflow:auto;margin:6px 0}.src{margin:0;padding-left:20px;font-size:14px}.src li{margin-bottom:4px}
@@ -341,12 +341,12 @@ body{padding-bottom:84px}
     <div class="chips" id="hlq"></div>
   </div>
   <div><form id="hlf"><label><span class="sr">Ask EASY-highlite</span><textarea id="hla" rows="1" placeholder="Ask, analyze or find data"></textarea></label><button class="go" id="hlg">Ask</button><button type="button" id="hlx" hidden>Stop</button></form>
-  <div class="dim" id="dnote" style="margin-top:8px">Your expression matrix is never sent. Answers can be wrong, so check them.<details><summary>What is sent</summary><p>The model gets group and column names, gene names and summary statistics. Sample names and details are sent only for public data sets. Database searches send your search words and gene names.</p></details></div></div>
+  <div class="dim" id="dnote" style="margin-top:8px">The chat sees the open panel: <b id="dsee"></b>. Your expression matrix is never sent. Answers can be wrong, so check them.<details><summary>What is sent</summary><p>The model gets group and column names, gene names and summary statistics, and what the open panel shows: its settings, captions, tables and summary numbers. Sample names and details are sent only for public data sets. Database searches send your search words and gene names.</p></details></div></div>
 </div></div>
 <div id="tip" hidden></div>
 <script>
 // Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
-window.EASYV = '2026-12-31d'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+window.EASYV = '2026-12-31e'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
 for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report library highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
 </script>
 </body>
