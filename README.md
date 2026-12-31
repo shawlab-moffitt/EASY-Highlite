@@ -33,6 +33,21 @@ Loading data or looking things up online needs the page to be on a website. Insi
 
 **Never put an API key in these files:** everything on GitHub Pages is public.
 
+## Tests
+
+The `tests` folder checks the calculations and the app itself, on typical and extreme data. Run them before a push:
+
+- **The calculations**, in seconds, with [Node.js](https://nodejs.org) and nothing else to install: `node tests/run.js`. Add words to run only some, such as `node tests/run.js wgcna`.
+- **Everything**, in about four minutes, in a browser: open `tests/` on the site, or run `python3 -m http.server` in this folder and open `http://localhost:8000/tests/`. It opens the real app and uses its features. Outside services are blocked and replaced, so nothing is sent.
+
+`tests/reference.js` holds simulated counts scored in R with limma, edgeR, DESeq2 and WGCNA. The app tests hold the known results of the examples, such as 1,275 proteins and 59 of 79 kinases, so a change in any of them shows up. When a result is meant to change, change the number in the test too. A new feature should come with a test in `tests/unit.js` or `tests/app-tests.js`.
+
+The tests do not cover real answers from an AI model, the live GEO, recount3, PubMed and UniProt services, or browsers other than the one you run them in.
+
+## Updating the site
+
+GitHub Pages lets browsers keep files for about ten minutes. To stop a new page from running with old scripts, every file is requested by version. With each update, change the version in two places: `window.EASYV` at the end of `index.html` and the first line of `app.js`. They must match.
+
 ## Opening data from a link
 
 The page accepts the same links as the EASY URL app, so shared data opens directly:
@@ -126,8 +141,11 @@ The Models tab lists the models that suit the data, and says why the others do n
 
 The Time course tab compares all groups of a sample table column at once: time points, doses, subtypes or treatment arms.
 
-- **Test:** limma's moderated F-test across all groups and moderated t-tests for every pair, on log2(x + 1), with an optional column to adjust for, such as batch or subject. A gene passes when its FDR is under the cutoff and its highest and lowest groups differ by more than the log2 cutoff, both set in the left panel. Isobaric (TMT) proteomics ratios are compressed, so a lower cutoff such as 0.58 (1.5-fold) often suits them.
-- **Patterns:** the genes that pass are grouped by the shape of their profile, with k-means on z-scored group means. The number of clusters is your choice. This is not WGCNA.
+- **ANOVA, then WGCNA** (the default) follows Tan et al., Immunity 2017 (PMID 28285833): one-way ANOVA on log2(x + 1) with Benjamini-Hochberg FDR and no fold-change cutoff, then weighted co-expression clusters of what passes. The FDR starts at 0.5% for proteomics, as in the paper, and at 5% for other data.
+- **WGCNA** (PMID 19114008) is written in JavaScript from its published description: a signed network, topological overlap, average linkage and dynamic tree cut (PMID 18024473). The paper does not state its network settings. Here the split depth is 4 and the smallest cluster 20. The power is the lowest with a scale-free fit (R2 of 0.8); if none has it, 30 for fewer than 20 samples, 16 below 30, 14 below 40 and 12 from there on. Clusters with the most similar eigengenes are merged until "Most clusters" is reached. All can be changed. Networks use the 2,500 most significant rows, and the others join the cluster they follow best. WGCNA's authors advise at least 15 samples, so with fewer the clusters show shared shapes and not regulation.
+- **On the T cell examples:** the ANOVA finds 1,275 proteins in six clusters (paper: 1,712 of 8,431 in six) and 3,387 phosphosites at 5% (paper: 3,280 of 13,755). The paper used Data S1; the examples come from Data S6, so the numbers differ.
+- **limma, then k-means:** limma's moderated F-test, which finds more with few replicates, with the cutoffs of the left panel, and k-means on z-scored group means. TMT ratios are compressed, so a lower log2 cutoff such as 0.58 (1.5-fold) often suits them.
+- **Pairs** are compared with moderated t-tests in both methods, with the cutoffs of the left panel. A column such as batch or subject can be adjusted for.
 - **Pathways:** each cluster can be tested against any gene set collection.
 - **Also:** a bar chart of the changes in each comparison, a heatmap by cluster, the profile of one gene, an Excel file, and buttons that open one pair in the other tabs or the genes on a pathway map.
 
@@ -237,6 +255,7 @@ Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, prepr
 | MCP-counter, ESTIMATE | agree to about 1e-11 |
 | limma F-test and pairwise tests, four groups, with and without a batch column | F, t and P agree to about 1e-12 |
 | RNAAgeCalc 1.1.2, 94 models, with FPKM, counts and missing genes | agree to 0.0003 years |
+| WGCNA 1.74 with dynamic tree cut, four data sets, nine settings each | topological overlap within 5e-7; same clusters (adjusted Rand index 0.993 or more) |
 | Wilcoxon, t-test, Kruskal-Wallis, ANOVA, hypergeometric | agree to about 1e-14 |
 
 Differences from EASY: DESeq2 is fitted on the two groups being compared, not on all samples; GSEA P values come from up to 10,000 permutations, so they do not go below about 1e-4; mouse genes use human sets through orthologs; recount3 data are read counts for coding and long non-coding genes.

@@ -113,7 +113,9 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
     <div class="row mid"><button id="tp">Previous</button><button id="tn">Next</button><span class="dim" id="ti"></span></div>
   </section>
   <section id="v-time" hidden>
-    <div class="row"><label>Compare the groups of<select id="tcc"></select></label><label style="flex-basis:240px">Groups, in order<input id="tco" autocomplete="off"></label><label>Adjust for<select id="tcb"></select></label><label>Clusters<input type="number" id="tck" value="6" min="1" max="12"></label></div>
+    <div class="row"><label>Compare the groups of<select id="tcc"></select></label><label style="flex-basis:240px">Groups, in order<input id="tco" autocomplete="off"></label><label>Adjust for<select id="tcb"></select></label></div>
+    <div class="row"><label style="flex-basis:190px">Method<select id="tcw"><option value="aw">ANOVA, then WGCNA</option><option value="lk">limma, then k-means</option></select></label><label data-aw>FDR below<input type="number" id="tcfd" value="0.005" min="0" max="1" step="any"></label><label data-aw>Least log2 change<input type="number" id="tcsp" value="0" min="0" step="any"></label><label><span id="tckl">Most clusters</span><input type="number" id="tck" value="6" min="1" max="30"></label></div>
+    <details data-aw><summary>Network settings</summary><div class="row" style="margin-top:10px"><label>Soft-threshold power<input type="number" id="tcpw" min="1" max="40" placeholder="automatic"></label><label>Split depth, 0 to 4<input type="number" id="tcsd" value="4" min="0" max="4"></label><label>Smallest cluster<input type="number" id="tcmn" value="20" min="3"></label></div><p class="dim">The method of Tan et al., Immunity 2017 (PMID 28285833), which used an FDR of 0.5% for proteins. Other kinds of data start at 5%. The paper does not state its network settings; these split the T cell proteins into six clusters, the number it reports. A lower split depth gives fewer, broader clusters.</p></details>
     <p class="dim" id="tci" role="status"></p>
     <div id="tcbody" style="display:grid;gap:16px" hidden>
       <div class="plot" id="tcn"></div>
@@ -317,17 +319,10 @@ body{padding-bottom:84px}
   <div class="dim" id="dnote" style="margin-top:8px">Your expression matrix is never sent. Answers can be wrong, so check them.<details><summary>What is sent</summary><p>The model gets group and column names, gene names and summary statistics. Sample names and details are sent only for public data sets. Database searches send your search words and gene names.</p></details></div></div>
 </div></div>
 <div id="tip" hidden></div>
-<script src="stats.js"></script>
-<script src="symbols.js"></script>
-<script src="sheets.js"></script>
-<script src="excel.js"></script>
-<script src="figures.js"></script>
-<script src="pathmap.js"></script>
-<script src="refs.js"></script>
-<script src="methods.js"></script>
-<script src="plan.js"></script>
-<script src="report.js"></script>
-<script src="highlite.js"></script>
-<script src="app.js"></script>
+<script>
+// Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
+window.EASYV = '2026-12-31b'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
+</script>
 </body>
 </html>
