@@ -4,9 +4,10 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 - `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
+- `tools/make_uniprot_table.py` makes the accession tables in `data/` from UniProt's ID mapping files
 
 ## EASY-highlite, the chat beside the page
 
@@ -19,7 +20,7 @@ The chat sits on the right in a wide window. Drag its edge to resize it, or use 
 
 | It can | How |
 |---|---|
-| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; GSEA, pathways, gene set scores, immune scores, RNA age, scatter plots, pathway maps, time courses, correlations; open any plot |
+| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; the analysis plan, outlier checks, sample maps, GSEA, pathways, gene set scores, immune scores, PROGENy, RNA age, trained models, scatter plots, pathway maps, time courses, correlations; open any plot |
 | Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
@@ -48,19 +49,78 @@ https://shawlab-moffitt.github.io/EASY-Highlite/?expr=EXPRESSION_URL&meta=SAMPLE
 | `a`, `b` | the two groups to compare (new here) |
 | `subset` | column to offer under Subset samples |
 | `proj` | name to show |
+| `type` | kind of data: `rnaseq`, `array`, `junction`, `psi`, `sdef`, `protein`, `phospho`, `metab` or `other`; otherwise guessed and marked as a guess |
+| `example` | `1` or `tcell`, `2` or `usp7`, `raptor`, `chol` |
 | `mouse` | mark the data as mouse; otherwise worked out from the gene names |
 
 GitHub links work in any form (`raw`, `blob` or raw.githubusercontent.com), including Git LFS. Other sites work only if they allow other pages to read their files. If an address contains `&` or `+`, encode it as `%26` or `%2B`.
 
 ## Gene symbols
 
-Every data set gets gene symbols when it loads. `symbols.js` uses a symbol already in the row name, GENCODE for Ensembl genes, the platform table from GEO for array probes, and MyGene.info for RefSeq, Entrez, Ensembl transcript and UniProt IDs. Rows sharing a symbol are merged by their maximum. Array probes without a symbol are left out; other rows keep their ID. The note under Data says what was done. For IDs that need MyGene.info, only the IDs are sent.
+Every data set gets gene symbols when it loads. `symbols.js` uses a symbol already in the row name, GENCODE for Ensembl genes, the platform table from GEO for array probes, the built-in table for human UniProt accessions, and MyGene.info for RefSeq, Entrez, Ensembl transcript and other UniProt IDs. Rows sharing a symbol are merged by their maximum. Array probes without a symbol are left out; other rows keep their ID. The note under Data says what was done. For IDs that need MyGene.info, only the IDs are sent.
 
-## RNA age
+## Kinds of data
 
-The RNA age tab runs [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren and Kuan, PLOS ONE 2020, PMID 32750074): 26 tissues and an all-tissue model, eight gene signatures, all donors or Caucasian donors. It shows the score against any sample table column and tests it against all of them. With a chronological age for more than 30 samples it also gives age acceleration, the residual from the fitted line.
+The page asks what is being loaded before it reads a file. The answer sets the scale and which analyses are offered. It can be changed later under Data type.
 
-Counts are turned into FPKM with the package's gene lengths. Genes missing from the data get the sample's average, as in the package; when a gene was renamed, its newer symbol is tried first. The models were trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers. Compare samples rather than reading them as true ages. Human data only.
+| Kind | Values are compared as | Notes |
+|---|---|---|
+| RNA-seq, microarray | log2(x + 1) | everything is offered; DESeq2 only for whole-number counts |
+| RNA splice junctions | log2(x + 1) | one row per junction; the page does not correct for a change of the whole gene |
+| RNA exon PSI | as they are | a change is a PSI difference; the cutoff starts at 0.1, or 10 for PSI in percent |
+| RNA splicing deficiency | as they are | your own score per gene or intron; the page does not compute it, and normalizing it is up to you |
+| Proteomics | log2(x + 1) | UniProt accessions in column 1, or beside a gene column; gene symbols alone also load. One protein per gene is shown, the most abundant. Models trained on RNA are switched off |
+| Phosphoproteomics | log2(x + 1) | rows by UniProt accession and site, see below |
+| Metabolomics | log2(x + 1) | names stay as they are; gene sets and gene maps are switched off, but a .gmt file of metabolite sets works |
+
+GEO series, recount3 projects and links without `type` get a guess, marked as such in the Plan tab.
+
+## Two use cases
+
+1. **T cell activation**, proteomics and phosphoproteomics (mouse, 0 to 16 h). The page opens with it.
+2. **USP7 knockdown in Jurkat cells**, RNA-seq (human, 10 samples). Choose it under Example, or open `?example=2`.
+
+Each comes with its study question, so the Plan tab shows how the analyses differ between protein and RNA data.
+
+## Analysis plan
+
+The Plan tab is laid out like the plan of [BERLIN-LogiQC](https://github.com/shawlab-moffitt/BERLIN-LogiQC): study context, design checks, then ordered steps. Tick what you want to know or type the question; the data type, the samples and the group sizes then decide which steps suit the data. Steps that do not are listed with the reason. "Settle first" points out small groups, groups that line up with a batch, unadjusted batches, raw counts and uneven samples, with a button where the page can change something. "Run" goes through the ticked steps, reports what each found, and can add them all to the report. It follows fixed rules in `plan.js`, without AI. The chat can read, change and run the plan when asked. Tabs that do not suit the data are dimmed in the menu but still open.
+
+## Outliers
+
+Four checks per sample: median correlation with its group (PMID 22691535), robust distance on the main components (PMID 32600248), distance of its distribution of values from the typical one (PMID 19106121), and the spread of its genes around their medians (PMID 29401521). A check fails at a robust z above 3.5, if the difference is also large enough to matter. Two failed checks flag a sample, one says "look closer". In a group of two, the page cannot tell which one is odd, so it does not flag the pair for disagreeing.
+
+In simulated data with 6 to 24 samples, no clean sample was flagged. Added noise, foreign expression and degradation were always found. A sample from the wrong group was always found with 8 or more samples and in 12 of 20 tries with 6. Real outliers can be subtler. Nothing is removed by itself: "Leave out" does that, is recorded in the methods, and can be undone.
+
+## Sample map
+
+PCA, t-SNE and UMAP of the samples, side by side, from one layer or several. Add layers with their own kind of data; the T cell example brings two.
+
+- **One point per sample, layers combined:** for layers measured in the same samples. Multiple factor analysis (PMID 19154582) gives each layer the same weight. The page reports how alike the layers arrange the samples (modified RV coefficient, PMID 19073588, with a permutation P), how much each layer gives to each axis, and whether combining separates the groups better than one layer alone. Sometimes it does not.
+- **One point per sample and layer, aligned on shared genes:** each gene is standardized within its layer. The page reports how often the same sample is the nearest one in the other layer, before and after. If the layers hold different samples, a real difference between them is removed too.
+
+A table shows which sample table column each axis follows. With fewer than about 15 points, read the PCA: t-SNE and UMAP then mostly show their settings. PCA and factor analysis match scikit-learn and NumPy to rounding, the UMAP neighbor graph matches umap-learn, and both maps keep neighborhoods as well as the originals.
+
+## Phosphosites by UniProt accession
+
+A site number is a place on one protein sequence, so phosphosite tables are read by accession: `P62753_S235` in one column, or accession and site in two. FASTA style names (`sp|P62753|RS6_HUMAN`), isoforms (`P28482-2`) and protein groups (first one used) are understood. The gene table shows the accession of every site.
+
+- **Gene symbols** come from `data/uniprot_human.js` (1.3 MB), so nothing is sent anywhere. It holds 269,730 human accessions and was made from `HUMAN_9606_idmapping_selected.tab.gz` (October 2026). That file has no gene symbols, only Ensembl and Entrez IDs, so they were joined to the symbols of Ensembl 116. Of 2,214 human substrate accessions in PhosphoSitePlus, 2,202 are in the table. An accession shared by several genes, such as histone H4, gets one of them.
+- **Do not commit the 57 MB source file.** The page does not read it.
+- **Mouse:** get `MOUSE_10090_idmapping.dat.gz` from [UniProt](https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/idmapping/by_organism/), which does hold gene names, and run `python3 tools/make_uniprot_table.py mouse MOUSE_10090_idmapping.dat.gz`. The page then uses `data/uniprot_mouse.js` by itself. Until then, mouse symbols come from a gene column in your file, or from UniProt's server if you tick "Look up missing accessions at UniProt". That sends the accessions.
+- **Same site number, two sequences:** when a gene has the same site number on two accessions, the less common one is written into the name, such as `MAPK1_T185(P28482-2)`.
+- **Gene symbols instead of accessions** still load, with a warning in the plan.
+- UniProt data are licensed CC BY 4.0 (PMID 39552041).
+
+## Models
+
+The Models tab lists the models that suit the data, and says why the others do not.
+
+- **PROGENy** (RNA): activity of 14 signaling pathways from the genes that respond to them (PMID 29295995; mouse PMID 31525460), human and mouse, in `data/progeny.js` (Apache License 2.0). Matches the R package progeny 1.17.3 to 7e-7.
+- **RNA age** (human RNA): [RNAAgeCalc](https://github.com/reese3928/RNAAgeCalc) (Ren and Kuan, PLOS ONE 2020, PMID 32750074), 26 tissues and an all-tissue model, eight gene signatures. With a chronological age for more than 30 samples it also gives age acceleration, the residual from the fitted line. Counts are turned into FPKM with the package's gene lengths, and missing genes get the sample's average. It was trained on normal GTEx tissue, so tumors, cell lines, arrays and other pipelines shift the numbers: compare samples rather than reading true ages.
+- **Kinase activity** (phosphosites): opens the Kinases tab.
+- **Train your own** (any kind of data): an elastic net (PMID 20808728) that predicts the two groups, or a number. Gene selection, scaling and the penalty are redone inside each training fold (nested cross-validation, PMID 16504092), five times, and the same procedure runs on 20 shuffled labels. It needs at least 6 samples per group, or 12 with a number. **Keep together** holds samples of one patient or animal in the same fold; without it, repeated samples made random labels look almost perfectly predictable (AUC 0.998 against 0.50 with it). Results come from one data set and are not a validation.
+- **Load a model:** a table with a gene and a weight column, for example a paper's supplementary table or glmnet coefficients, or a model trained here and saved. Lines at the top such as `#data proteomics`, `#species human`, `#output probability` say what it is for, and the page refuses it for other kinds of data. "Keep it to test on other data" carries a trained model to the next data set. No protein model is built in, because published ones are usually tied to one platform.
 
 ## Time courses and other designs with three or more groups
 
@@ -88,8 +148,8 @@ Some data measure a gene many times. The page keeps every row and also makes one
 
 The Kinases tab infers the activity of each kinase from the phosphosites it is known to act on, and draws the kinase network.
 
-- **Input:** phosphosite rows named by gene and site, such as `Rps6_S235`, either as the main table or as a second table with the same sample names. The T cell examples bring theirs.
-- **Activity:** the mean log2 intensity of a kinase's measured sites, centered for each site, minus the mean of all sites in the sample. By default the protein's own log2 intensity is subtracted first. Groups are tested with the moderated F-test. This is close to kinase-substrate enrichment analysis (PMID 23532336). The T cell paper used IKAP (PMID 26628587), so values differ.
+- **Input:** phosphosite rows named by UniProt accession or gene and the site, such as `P62753_S235`, either as the main table or as a second table with the same sample names. The T cell examples bring theirs.
+- **Activity:** the mean log2 intensity of a kinase's measured sites, centered for each site, minus the mean of all sites in the sample. By default the log2 intensity of the protein is subtracted first, matched by UniProt accession. An isoform that was not measured is matched to another form of the same UniProt entry; a site whose protein was not measured is left out. Tables without accessions are matched by gene symbol. Groups are tested with the moderated F-test. This is close to kinase-substrate enrichment analysis (PMID 23532336). The T cell paper used IKAP (PMID 26628587), so values differ.
 - **Check against the paper (0 to 16 h):** of the 11 kinases it names as up, 10 are up here (PDPK1 is not). Of the 6 it names as down, GSK3B (slightly), TBK1, PLK2 and MAPK7 are down, MAPKAPK2 is down mainly at 2 h, and ATR is unchanged. Some of these have only one or two measured sites, so lower "Fewest sites per kinase" to see them.
 - **Network:** "Draw their network" opens the Pathway map with links from kinase to substrate and rows for protein, phosphosites and activity. PhosphoSitePlus does not say whether a site activates or inhibits, so neither do the arrows.
 - **Sites:** `data/kinsub.js` holds sites from [PhosphoSitePlus](https://www.phosphosite.org) (December 2015; Hornbeck 2012, PMID 22135298) under **CC BY-NC-SA 3.0**, not the license of the code: keep the notice in the file and do not use it commercially. The mouse list (10,611 kinase-site pairs) carries sites of all species over to mouse positions, as prepared for the T cell paper, plus 33 rapamycin-sensitive sites from its authors. The human list (9,822 pairs) holds only sites recorded in human proteins.
@@ -98,16 +158,17 @@ The Kinases tab infers the activity of each kinase from the phosphosites it is k
 
 `data/tcell.js` and `data/raptor.js` hold protein and phosphosite intensities from Tan H et al., Integrative Proteomics and Phosphoproteomics Profiling Reveals Dynamic Signaling Networks and Bioenergetics Pathways Underlying T Cell Activation, Immunity 2017;46:488-503, PMID 28285833, https://doi.org/10.1016/j.immuni.2017.02.010, Data S6.
 
-| Example | Source sheets | Samples | Genes | Phosphosites |
+| Example | Source sheets | Samples | Proteins | Phosphosites |
 |---|---|---|---|---|
-| T cell activation proteome | S6A, S6B | wild type at 0, 2, 8 and 16 h, two each | 8,532 | 12,210 rows, 3,431 genes |
-| Raptor knockout T cell proteome | S6C, S6D | wild type and knockout at 0 and 16 h, two each | 9,168 | 8,939 rows, 2,643 genes |
+| T cell activation proteome | S6A, S6B | wild type at 0, 2, 8 and 16 h, two each | 8,607 | 12,210 rows, 3,431 genes |
+| Raptor knockout T cell proteome | S6C, S6D | wild type and knockout at 0 and 16 h, two each | 9,248 | 8,939 rows, 2,643 genes |
 
-- Proteins: the protein the authors list first in each group, then the most abundant row per gene. Phosphosites: every measured peptide, numbered on the first listed protein that holds it; peptides of one gene with the same phosphorylation pattern became one row, the most intense one. A site number that means a different place on another isoform carries the accession, such as `S80(Q3TUE1)`. Rows without a gene name were left out. Values were rounded to 5 significant digits.
+- Proteins are identified by UniProt accession: the one the authors list first in each protein group. Of these, 74 (T cell activation) and 79 (Raptor) have no gene symbol and keep their accession. When a gene has two groups, only Epb41 here (`Epb4` in the table), the more abundant one is shown. The accessions of other group members that carry phosphosites come along, so that each site is corrected by its own protein. Phosphosites: every measured peptide, numbered on the first listed protein that holds it; peptides of one gene with the same phosphorylation pattern became one row, the most intense one. A site number that means a different place on another isoform carries the accession, such as `S80(Q3TUE1)`. Rows without a gene name were left out. Values were rounded to 5 significant digits.
 - The tables come from Data S6, which lists a peptide under every gene it could belong to, so related genes such as Gnai1, Gnai2 and Gnai3 can show the same measurement.
 - The two unreplicated knockout samples of the first experiment (2 and 16 h) are not included.
 - The T cell activation example is the data the page opens with. To open another one, add `?example=raptor`, `?example=jurkat` or `?example=chol` to the address.
-- "Measurement" in the Data panel switches between the proteome and the phosphosites; `?rows=phosphosites` in the address opens the latter.
+- Gene symbols are those of the paper.
+- "Data type" in the Data panel switches between the proteome and the phosphosites; `?rows=phosphosites` in the address opens the latter.
 - The phosphosites come with the proteome: they are the second row of boxes on the Pathway map and the input of the Kinases tab.
 - The values were added by an author of the paper. The article itself is copyright Elsevier, so the BSD license of this code does not cover them; cite the paper when you use them. To leave them out, delete the two files and their two entries in the `ex` menu of `index.html`, and change `'tcell'` to `'jurkat'` in the two `example(...)` calls of `loadLink` in `app.js`; the original spreadsheet can still be opened with Load data.
 

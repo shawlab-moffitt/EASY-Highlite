@@ -51,15 +51,18 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
 <aside>
   <h2>Data</h2>
   <div id="msg" role="status">Loading…</div>
-  <label id="asw" hidden>Measurement<select id="asy"><option value="">Protein, one row per gene</option><option value="each">Phosphosites, several rows per gene</option></select></label>
+  <label>Example<select id="ex"><option value="" hidden>Your own data</option><optgroup label="Use cases"><option value="tcell">1. T cell activation, proteomics and phosphoproteomics</option><option value="jurkat">2. USP7 knockdown in Jurkat cells, RNA-seq</option></optgroup><optgroup label="More examples"><option value="raptor">Raptor knockout T cells, proteomics and phosphoproteomics</option><option value="chol">TCGA cholangiocarcinoma, RNA-seq</option></optgroup></select></label>
+  <label id="asw" hidden>Data type<select id="asy"><option value="">Proteomics, one row per gene</option><option value="each">Phosphoproteomics, a row per site</option></select></label>
+  <label id="dtw" hidden>Data type<select id="dty"><option value="rnaseq">RNA-seq</option><option value="array">Microarray</option><option value="junction">RNA splice junctions</option><option value="psi">RNA exon PSI</option><option value="sdef">RNA splicing deficiency</option><option value="protein">Proteomics</option><option value="phospho">Phosphoproteomics</option><option value="metab">Metabolomics</option><option value="other">Something else</option></select></label>
   <details id="load"><summary>Load data</summary>
-    <label>Expression matrix, genes in column 1<input type="file" id="fe" accept=".txt,.tsv,.csv,.gz,.zip,.xlsx,.xlsm"></label>
-    <label>Sample table, sample names in column 1<input type="file" id="fm" accept=".txt,.tsv,.csv,.gz,.zip"></label>
+    <label id="ltw">1. What are you loading?<select id="lty"><option value="">Choose the kind of data</option><option value="rnaseq">RNA-seq</option><option value="array">Microarray</option><option value="junction">RNA splice junctions</option><option value="psi">RNA exon PSI</option><option value="sdef">RNA splicing deficiency</option><option value="protein">Proteomics</option><option value="phospho">Phosphoproteomics</option><option value="metab">Metabolomics</option><option value="other">Something else</option></select></label><p class="dim" id="lth" role="status">This sets the scale of the values, and which tests and models are offered.</p>
+    <label>2. <span id="lfn">Data matrix, genes in column 1</span><input type="file" id="fe" accept=".txt,.tsv,.csv,.gz,.zip,.xlsx,.xlsm"></label>
+    <label>3. Sample table, sample names in column 1<input type="file" id="fm" accept=".txt,.tsv,.csv,.gz,.zip"></label>
+    <label class="ck" id="unil" hidden><input type="checkbox" id="uniw">Look up missing accessions at UniProt. This sends those accessions to uniprot.org.</label>
     <button type="button" id="noS">No sample table? Use the column names</button>
     <p class="dim">Tab or comma separated, plain, .gz or .zip, or an Excel file such as a supplementary table. Your files are read in this browser and are not uploaded.</p>
     <label>Or an accession<input id="acc" placeholder="GSE1000 or SRP009615" autocomplete="off"></label>
-    <button id="get" type="button">Get from GEO or recount3</button>
-    <label>Examples<select id="ex"><option value="tcell">T cell activation, proteome and phosphosites, 0 to 16 h, 8 samples</option><option value="raptor">Raptor knockout T cells, proteome and phosphosites, 8 samples</option><option value="jurkat">Jurkat USP7 shRNA, 10 samples</option><option value="chol">TCGA cholangiocarcinoma, 36 samples</option></select></label></details>
+    <button id="get" type="button">Get from GEO or recount3</button></details>
   <details><summary>Normalize and filter</summary>
     <label>Rows per gene<select id="mrow"><option value="">Detect from the names</option><option value="many">Several: sites, peptides, junctions, probes</option><option value="one">One</option></select></label>
     <label class="ck"><input type="checkbox" id="olog">Values are already log2</label>
@@ -75,19 +78,21 @@ td .lk{all:unset;cursor:pointer;color:light-dark(#1b64be,#84b9f3);font-weight:50
   <label>Group B, the reference<select id="gb"></select></label>
   <label>Method<select id="meth"><option value="limma">limma, on log2 values</option><option value="deseq2">DESeq2, on raw counts</option></select></label>
   <details id="covd"><summary>Adjust for covariates</summary><div id="cov"></div></details>
-  <div class="row"><label>Log2 fold change<input type="number" id="fc" value="1" min="0" step="0.25"></label><label>Cutoff<input type="number" id="pc" value="0.05" min="0" max="1" step="0.01"></label></div>
+  <div class="row"><label><span id="fcl">Log2 fold change</span><input type="number" id="fc" value="1" min="0" step="0.25"></label><label>Cutoff<input type="number" id="pc" value="0.05" min="0" max="1" step="0.01"></label></div>
   <label>Cutoff applies to<select id="pt"><option value="adj">Adjusted P (BH)</option><option value="P">P value</option></select></label>
 </aside>
 <div>
   <style>#imp{background:var(--soft);border-radius:8px;padding:16px 18px;margin-bottom:20px;display:grid;gap:12px}#iml{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 20px;max-height:300px;overflow-y:auto}.imr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}.imr>input{min-height:34px;padding:4px 8px;font-size:14px}.imr label{overflow-wrap:anywhere;font-size:14px}</style>
   <div id="imp" hidden><h2>Load a table: <span id="imn"></span></h2>
-    <div class="row"><label id="imsw">Sheet<select id="ims"></select></label><label>Header is on row<input type="number" id="imh" min="1"></label><label>Gene names<select id="imge"></select></label><label>Site, peptide or junction<select id="imsi"></select></label></div>
+    <div class="row"><label>What are these data?<select id="imty"><option value="">Choose the kind of data</option><option value="rnaseq">RNA-seq</option><option value="array">Microarray</option><option value="junction">RNA splice junctions</option><option value="psi">RNA exon PSI</option><option value="sdef">RNA splicing deficiency</option><option value="protein">Proteomics</option><option value="phospho">Phosphoproteomics</option><option value="metab">Metabolomics</option><option value="other">Something else</option></select></label><label id="imsw">Sheet<select id="ims"></select></label><label>Header is on row<input type="number" id="imh" min="1"></label><label><span id="imgl">Gene names</span><select id="imge"></select></label><label>Site, peptide or junction<select id="imsi"></select></label></div>
     <div><p style="margin:0 0 6px;font-weight:500">Sample columns and their groups</p><div id="iml"></div></div><p class="dim" id="imi" role="status"></p>
     <div class="row"><button class="go" type="button" id="img">Load this table</button><button type="button" id="imx">Cancel</button></div></div>
-  <nav class="scroll" aria-label="Views"><a href="#highlite">Highlite</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#time">Time course</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#kinases">Kinases</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#age">RNA age</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a></nav>
+  <nav class="scroll" aria-label="Views"><a href="#plan">Plan</a><a href="#highlite">Highlite</a><a href="#outliers">Outliers</a><a href="#samples">Sample map</a><a href="#volcano">Volcano</a><a href="#genes">Gene table</a><a href="#time">Time course</a><a href="#heatmap">Heatmap</a><a href="#gene">Box plots</a><a href="#gsea">GSEA</a><a href="#pathways">Pathways</a><a href="#kinases">Kinases</a><a href="#map">Pathway map</a><a href="#scores">Set scores</a><a href="#immune">Immune</a><a href="#models">Models</a><a href="#scatter">Scatter</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#report">Report<span id="rpn"></span></a></nav>
   <style>.duo{display:grid;gap:14px 24px}.duo>div{display:grid;gap:10px;align-content:start}.tw2,.lvh{display:none!important}.multi .tw2{display:grid!important}.multi p.tw2{display:block!important}.multi .duo:not(.stack){grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.multi .lvh{display:block!important;font:600 15px Outfit,sans-serif;margin:0;padding-bottom:4px;border-bottom:2px solid var(--up)}.multi .tw2 .lvh{border-color:var(--dn)}.multi[data-lv=gene] .tw2,.multi[data-lv=each] .tw1,.multi[data-lv=each] #tci{display:none!important}
   .multi .duo .saves button{padding:5px 8px;min-height:36px;font-size:14px}.multi .duo:not(.stack) .saves{gap:6px}
   #mbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;background:var(--soft);border-radius:8px;padding:10px 14px;margin-bottom:18px}#mbar p{margin:0;flex:1 1 220px;align-self:center;font-size:14px}#mbar label{flex:0 1 215px}#mbar select{min-height:38px;padding:5px 8px;font-size:14px}</style>
+  <div id="prn" hidden><span id="prt" role="status"></span><button type="button" id="prs">Stop</button></div>
+  <p id="fitn" hidden></p>
   <div id="mbar" hidden><p><strong>Several rows per gene.</strong> <span id="mtx"></span> <span id="mnote"></span></p><label>Summarize each gene by<select id="mhow"><option value="mean">Average of log2 values</option><option value="max">Most intense row</option><option value="var">Most variable row</option><option value="sum">Sum of rows</option></select></label><label id="mvw">Figures show<select id="mview"><option value="both">Both, side by side</option><option value="gene">Summarized to gene only</option><option value="each">Each row only</option></select></label></div>
   <style>
   #v-highlite{gap:22px}#hlr{display:grid;gap:14px}#hlr p{margin:0;max-width:72ch}.lead{font:600 clamp(20px,2.6vw,26px)/1.25 Outfit,sans-serif;max-width:32em}
@@ -176,6 +181,60 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
     <p class="dim" id="pmi" role="status"></p><div class="plot" id="pmp"></div>
     <div class="row mid"><button id="pmh" type="button" disabled>Open these genes in the heatmap</button><button id="pmxl" type="button" disabled>Save Excel</button><span class="dim">Hover for values. Click a gene to open its box plot.</span></div>
   </section>
+  <style>nav a.off{opacity:.6}#fitn{margin:0 0 18px;padding:10px 14px;border-radius:8px;background:light-dark(#fdeae2,#46241a);font-size:14px}#ltw.ask select{outline:3px solid var(--up);outline-offset:2px}#v-plan,#v-models{gap:18px}#v-plan h3,#v-models h3{margin:4px 0 0}.fix{min-height:34px;padding:4px 11px;font-size:14px;margin-left:4px}
+  #plg{display:grid;gap:0;margin:0}#pls,#pln{list-style:none;margin:0;padding:0;display:grid}.st{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}.st>input{margin-top:5px}.st p{margin:4px 0 0;font-size:15px;max-width:72ch}.st>button{min-height:38px;padding:6px 14px;font-size:14px}.chip{display:inline-block;font-size:13px;padding:1px 9px;border-radius:20px;background:var(--soft);margin-left:4px}.st.done .chip{background:light-dark(#d9ecff,#17395c)}.st.fail .chip{background:light-dark(#fdeae2,#46241a)}.st.opt b,.st.no b,.st.needs b{font-weight:500}.care::before{content:"Use with care. ";font-weight:600}
+  #prn{position:sticky;top:0;z-index:6;display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 14px;margin-bottom:14px;font-weight:500}#prn button{min-height:36px;padding:4px 14px}
+  .mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}.mcard{display:grid;gap:3px;align-content:start;text-align:left;padding:12px 14px;font-size:14px;font-weight:400;line-height:1.4;height:auto;white-space:normal}.mcard b{font-size:16px}.mcard em{font-style:normal;font-size:13px;margin-top:3px}.mcard[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--dn)}.mpan{display:grid;gap:14px}</style>
+  <section id="v-plan" hidden>
+    <div class="two"><div><h3>What do you want to know?</h3><div id="plg"></div></div>
+    <div><label>Your question, in your own words<textarea id="plq" rows="3" placeholder="Which pathways and kinases switch on when T cells are activated?"></textarea></label><label>Data type<select id="pld"></select></label><label>Samples are<select id="plm"><option value="">Not said</option><option value="tissue">Tissue or tumor</option><option value="cells">Sorted or primary cells</option><option value="line">Cell line</option><option value="fluid">Plasma, serum or another fluid</option></select></label></div></div>
+    <h3>Settle first</h3><ul class="chk" id="plc"></ul>
+    <h3>Steps</h3><ol id="pls"></ol>
+    <div class="row mid"><button class="go" type="button" id="plrun">Run</button><label class="ck"><input type="checkbox" id="plrep" checked>Add each result to the report</label><button type="button" id="plask">Ask the chat to review the plan</button><button type="button" data-add="plr">Add the plan to the report</button></div>
+    <p class="dim" id="plst" role="status"></p>
+    <div id="plnw"><h3 style="margin-bottom:12px">Left out, and why</h3><ul id="pln"></ul></div>
+    <p class="dim">The plan follows fixed rules in your browser, without AI. It says what suits the kind of data, not whether a result is true.</p>
+  </section>
+  <section id="v-outliers" hidden>
+    <div class="row"><label style="flex:0 1 320px">Compare each sample with<select id="olg"></select></label><label style="flex:0 1 200px">Strictness, robust z above<input type="number" id="olc" value="3.5" min="2" max="10" step="0.5"></label><button type="button" id="olxl">Save Excel</button></div>
+    <p id="oli" role="status" style="margin:0;max-width:78ch"></p><p id="oll" hidden style="margin:0"></p>
+    <div id="olb" class="mpan" hidden><div class="plot" id="olp"></div><div class="scroll"><table id="olt"></table></div>
+    <p class="dim">Likeness: median correlation with its own group. Position: distance on the main components, in robust units. Values: how far its distribution of values lies from the typical one. Noise: spread of its genes around their medians. A red ring marks a failed check, and two failed checks make an outlier. The page never removes a sample by itself. Leave one out only for a reason you could write in a paper, such as a failed library or a mix-up.</p></div>
+  </section>
+  <section id="v-samples" hidden>
+    <div class="two"><div><h3>Layers</h3><div id="eml"></div></div><div><h3>Add a layer</h3><div class="row"><label>What does it hold?<select id="emt"><option value="">Choose the kind of data</option><option value="rnaseq">RNA-seq</option><option value="array">Microarray</option><option value="junction">RNA splice junctions</option><option value="psi">RNA exon PSI</option><option value="sdef">RNA splicing deficiency</option><option value="protein">Proteomics</option><option value="phospho">Phosphoproteomics</option><option value="metab">Metabolomics</option><option value="other">Something else</option></select></label><label style="flex-basis:220px">Table, names in column 1<input type="file" id="emf" accept=".txt,.tsv,.csv,.gz,.zip,.xlsx,.xlsm"></label></div><p class="dim">Use the same sample names as in the main table to combine layers of the same samples. Your file stays in this browser.</p></div></div>
+    <div class="row"><label id="emmw" style="flex-basis:300px">Draw<select id="emm"><option value="joint">One point per sample, layers combined</option><option value="align">One point per sample and layer, aligned on shared genes</option></select></label><label>Color by<select id="emc"></select></label><label>Most variable rows per layer<input type="number" id="emn" value="1000" min="50" max="10000"></label><label>UMAP neighbors<input type="number" id="emk" value="15" min="2" max="100"></label><label style="flex:0 1 170px">t-SNE perplexity<input type="number" id="empx" value="30" min="2" max="100"></label></div>
+    <p id="emi" role="status" style="margin:0;max-width:80ch"></p>
+    <div id="emb" class="mpan" hidden><div class="plot" id="emp"></div>
+    <div><h3>What the axes follow</h3><div class="scroll"><table id="emx"></table></div></div><div id="emsw"><h3 id="emsh">Does combining help?</h3><div class="scroll"><table id="ems"></table></div><p class="dim">Mean silhouette on the first five components: 1 is fully apart, 0 is mixed.</p></div>
+    <div class="row"><button type="button" id="emxl">Save Excel</button></div><p class="dim">Distances between far groups in t-SNE and UMAP carry no meaning, and neither do their axes. A layer with a batch effect brings it into the combined map.</p></div>
+  </section>
+  <section id="v-models" hidden>
+    <p style="margin:0">Data type: <b id="mdt"></b>. <a href="#plan">Change it in the plan</a></p>
+    <div class="mcards" id="mdl"></div><details id="mdnw" open><summary id="mdns"></summary><div class="mcards" id="mdn"></div></details>
+    <p id="mdno" hidden></p>
+    <div class="mpan" id="md-prog" hidden><p class="dim">PROGENy (<a href="https://pubmed.ncbi.nlm.nih.gov/29295995/" target="_blank" rel="noopener noreferrer">Schubert 2018, PMID 29295995</a>) reads the activity of a pathway from the genes that respond to it, not from the amounts of its own members.</p><div class="row"><button type="button" id="mpx">Save Excel</button></div></div>
+    <div class="mpan" id="md-age" hidden>
+    <div class="row"><label>Tissue<select id="at"></select></label><label style="flex-basis:260px">Gene signature<select id="as"></select></label><label>Trained on<select id="ab"><option value="">All GTEx donors</option><option value="cau">Caucasian donors only</option></select></label><label>Values are<select id="av"><option value="">Worked out from the data</option><option value="counts">Counts</option><option value="fpkm">FPKM</option></select></label><label>Chronological age<select id="ac"></select></label></div>
+    <p class="dim" id="ai"></p>
+    <div class="row"><label>Show<select id="ar"><option value="age">RNA age</option><option value="accel">Age acceleration</option></select></label><label style="flex-basis:220px">Against<select id="ag"></select></label><button id="axl" disabled>Save Excel</button></div>
+    <div class="plot" id="sj"></div><p class="dim" id="an"></p>
+    <h3 id="ah"></h3><div class="scroll"><table><thead><tr><th>Column</th><th class="l">Test</th><th>Samples</th><th>P</th><th>FDR</th><th class="l">Result</th></tr></thead><tbody id="ab2"></tbody></table></div>
+    <p class="dim">RNAAgeCalc (<a href="https://doi.org/10.1371/journal.pone.0237006" target="_blank" rel="noopener noreferrer">Ren and Kuan, 2020</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32750074/" target="_blank" rel="noopener noreferrer">PMID 32750074</a>) learned age from RNA-seq of normal human tissue in GTEx. Tumors, cell lines, arrays and other pipelines shift the numbers, so compare samples rather than reading them as true ages.</p>
+    </div>
+
+    <div class="mpan" id="md-train" hidden>
+      <div class="row"><label style="flex-basis:220px">Predict<select id="mtt"></select></label><label style="flex-basis:220px">Keep together, never split<select id="mtg"></select></label><label id="mtlw">Learn from<select id="mtl"><option value="">Gene summary</option><option value="1">Every row</option></select></label><label>Most variable genes offered<input type="number" id="mtn" value="1000" min="10" max="5000"></label><label>Model size<select id="mta"><option value="1">Few genes (lasso)</option><option value="0.5" selected>Medium (elastic net)</option><option value="0.1">Many genes (near ridge)</option></select></label><button class="go" type="button" id="mtr">Train</button></div>
+      <p class="dim" id="mti" role="status"></p>
+      <div id="mtb" class="mpan" hidden><h3 id="mth2"></h3><p id="mts2" style="margin:0;max-width:76ch"></p><div class="plot" id="mtp"></div><div class="row"><button type="button" id="mtk">Keep it to test on other data</button><button type="button" id="mtf">Save model file</button><button type="button" id="mtx">Save Excel</button></div><div class="scroll"><table id="mtw"></table></div><p class="dim" id="mtwi"></p></div>
+    </div>
+    <div class="mpan" id="md-load" hidden>
+      <div class="row"><label style="flex-basis:260px">Model file<input type="file" id="mlf" accept=".txt,.tsv,.csv,.gz"></label></div>
+      <p class="dim">A table with a gene column and a weight column, such as a supplementary table or the coefficients of glmnet. An "(Intercept)" row, and columns named mean and sd, are used if present. Lines such as <code>#data proteomics</code> and <code>#species human</code> at the top say what it is for. Published protein models are usually tied to one platform, such as a plasma panel, so none is built in.</p>
+      <div id="mlw" class="row"><label style="flex-basis:260px">Model<select id="mls"></select></label><label>Against<select id="mla"></select></label><label class="ck"><input type="checkbox" id="mlz">Standardize each gene within this data set</label><button type="button" id="mlx">Save Excel</button></div>
+      <p class="dim" id="mli" role="status"></p><div id="mlb" class="mpan" hidden><div class="plot" id="mlp"></div><div class="scroll"><table id="mlt"></table></div></div>
+    </div>
+  </section>
   <section id="v-scores" hidden>
     <div class="row"><label id="smw">Score<select id="sm"><option value="ssgsea">ssGSEA</option><option value="gsva">GSVA</option><option value="zscore">Combined z-score</option><option value="plage">PLAGE</option></select></label><label id="scw" style="flex-basis:220px">Gene sets<select class="coll" id="sc"></select></label><label id="snw">Rows in heatmap<input type="number" id="sn" value="25" min="2" max="200"></label><label class="ck"><input type="checkbox" id="sa">Average by group</label><button id="scsv">Save scores</button><button data-png="cs">Save heatmap</button></div>
     <p class="dim" id="si"></p>
@@ -183,14 +242,6 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
     <div class="row"><label style="flex-basis:260px">Box plot of<input id="sq" list="sr" autocomplete="off"></label><label>Style<select id="sk"><option value="box">Box plot</option><option value="violin">Violin plot</option><option value="bar">Bars, mean and SE</option></select></label><label>Groups<select id="sw"><option value="ab">A and B</option><option value="all">All groups</option></select></label><label>Test<select id="st"><option value="w">Wilcoxon</option><option value="t">Welch t-test</option><option value="k">Kruskal-Wallis</option><option value="a">ANOVA</option><option value="n">None</option></select></label></div><datalist id="sr"></datalist>
     <div class="plot" id="ss"></div>
     <div class="scroll"><table><thead><tr><th>Name</th><th>Genes</th><th>Mean A</th><th>Mean B</th><th>Difference</th><th>P</th><th>FDR</th></tr></thead><tbody id="sb"></tbody></table></div><p class="dim" id="sbi"></p>
-  </section>
-  <section id="v-age" hidden>
-    <div class="row"><label>Tissue<select id="at"></select></label><label style="flex-basis:260px">Gene signature<select id="as"></select></label><label>Trained on<select id="ab"><option value="">All GTEx donors</option><option value="cau">Caucasian donors only</option></select></label><label>Values are<select id="av"><option value="">Worked out from the data</option><option value="counts">Counts</option><option value="fpkm">FPKM</option></select></label><label>Chronological age<select id="ac"></select></label></div>
-    <p class="dim" id="ai"></p>
-    <div class="row"><label>Show<select id="ar"><option value="age">RNA age</option><option value="accel">Age acceleration</option></select></label><label style="flex-basis:220px">Against<select id="ag"></select></label><button id="axl" disabled>Save Excel</button></div>
-    <div class="plot" id="sj"></div><p class="dim" id="an"></p>
-    <h3 id="ah"></h3><div class="scroll"><table><thead><tr><th>Column</th><th class="l">Test</th><th>Samples</th><th>P</th><th>FDR</th><th class="l">Result</th></tr></thead><tbody id="ab2"></tbody></table></div>
-    <p class="dim">RNAAgeCalc (<a href="https://doi.org/10.1371/journal.pone.0237006" target="_blank" rel="noopener noreferrer">Ren and Kuan, 2020</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/32750074/" target="_blank" rel="noopener noreferrer">PMID 32750074</a>) learned age from RNA-seq of normal human tissue in GTEx. Tumors, cell lines, arrays and other pipelines shift the numbers, so compare samples rather than reading them as true ages.</p>
   </section>
   <section id="v-scatter" hidden>
     <div class="row"><label>Across<select id="xk"></select></label><label id="xgw">Gene across<input id="xg" list="gl" autocomplete="off"></label><label>Up<select id="yk"></select></label><label id="ygw">Gene up<input id="yg" list="gl" autocomplete="off"></label><button id="xw">Swap</button></div>
@@ -225,7 +276,7 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
 </main>
 <style>#about{background:var(--soft)}#about .wrap{padding-block:26px 34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}#about p{margin:6px 0 0;font-size:15px}</style>
 <div id="about"><div class="wrap">
-  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. RNA age is RNAAgeCalc. All of it is JavaScript written to match the R packages. The <a href="#methods">Methods page</a> has the details and the papers.</p></div>
+  <div><h2>What it computes</h2><p>limma runs on log2(x + 1) and DESeq2 on raw counts, both with optional covariates. GSEA ranks genes by signal-to-noise on unlogged values. Immune scores are MCP-counter and ESTIMATE. The models are PROGENy, RNAAgeCalc, and an elastic net you can train. All of it is JavaScript written to match the R packages. The <a href="#methods">Methods page</a> has the details and the papers.</p></div>
   <div><h2>Good to know</h2><p>ESTIMATE purity was calibrated on Affymetrix tumor data. Built-in gene sets are human; mouse genes are matched through their human orthologs. P values from GSEA cannot go below one over the number of permutations.</p></div>
   <div><h2>Source</h2><p>A light version of <a href="https://github.com/shawlab-moffitt/Easy-App">shawlab-moffitt/Easy-App</a>. Please cite Obermayer et al., Biology 2022, 11(2):260, <a href="https://pubmed.ncbi.nlm.nih.gov/35205126/" target="_blank" rel="noopener noreferrer">PMID 35205126</a>. Pathway maps are from <a href="https://www.wikipathways.org" target="_blank" rel="noopener noreferrer">WikiPathways</a> (CC0).</p></div>
 </div></div>
@@ -274,6 +325,7 @@ body{padding-bottom:84px}
 <script src="pathmap.js"></script>
 <script src="refs.js"></script>
 <script src="methods.js"></script>
+<script src="plan.js"></script>
 <script src="report.js"></script>
 <script src="highlite.js"></script>
 <script src="app.js"></script>

@@ -1,9 +1,11 @@
 // Turns gene identifiers into gene symbols. Runs on every data set that is loaded, whatever its source.
-// Order: a symbol inside the ID itself, GENCODE for Ensembl genes, the array's GEO table for probes, then MyGene.info for the rest.
+// Order: a symbol inside the ID itself, GENCODE for Ensembl genes, the array's GEO table for probes, the built-in UniProt table for protein accessions, then MyGene.info for the rest.
 const Symbols = (() => {
   const ENS = /ENS(?:MUS|RNO)?([GTP])\d{6,}/, REF = /(?:^|[^A-Za-z])([NX][MR]_\d+)/, UNI = /^(?:[OPQ]\d[A-Z0-9]{3}\d|[A-NR-Z]\d(?:[A-Z][A-Z0-9]{2}\d){1,2})(?:-\d+)?$/;
+  // "sp|P62754|RS6_MOUSE", "P62754-2" or a protein group "P62754;Q3TUE1" -> the first accession, or ''
+  const acc = v => { const a = String(v).trim().replace(/^(?:sp|tr|ref)\|/i, '').split(/[|;,\s]/)[0]; return UNI.test(a) ? a : ''; };
   // one identifier -> [kind, clean ID], or null when it is not a known type
-  const id = v => { let m; if (m = ENS.exec(v)) return [m[1] === 'G' ? 'gene' : 'ens', m[0]]; if (m = REF.exec(v)) return ['ref', m[1]]; if (m = /^(?:GeneID:|LOC)?(\d+)(?:_at)?$/i.exec(v)) return ['num', m[1]]; if (UNI.test(v)) return ['uni', v.replace(/-\d+$/, '')]; return null; };
+  const id = v => { let m; if (m = ENS.exec(v)) return [m[1] === 'G' ? 'gene' : 'ens', m[0]]; if (m = REF.exec(v)) return ['ref', m[1]]; if (m = /^(?:GeneID:|LOC)?(\d+)(?:_at)?$/i.exec(v)) return ['num', m[1]]; if (m = acc(v)) return ['uni', m.replace(/-\d+$/, '')]; return null; };
   const ok = s => s && /^[A-Za-z][A-Za-z0-9.@_-]*$/.test(s) && !/^(NA|NULL|NONE|control|unknown)$/i.test(s) ? s : '';
   // "ENSG00000141510.17_TP53", "TP53|7157", "TP53 (7157)"
   const inside = v => { let m; if (/^[A-Za-z][\w.-]*\|\d+$/.test(v) || /^[A-Za-z][\w.-]* ?\(\d+\)$/.test(v)) return v.split(/[|( ]/)[0]; if (ENS.test(v) && (m = v.replace(new RegExp(ENS.source + '(?:\\.\\d+)?', 'g'), ' ').split(/[|_:;, ]+/).filter(Boolean)).length) return ok(m.find(q => !/^\d+$/.test(q) && !REF.test(q))); return ''; };
@@ -14,6 +16,9 @@ const Symbols = (() => {
   async function mygene(ids, T) { const u = [...new Set(ids)], out = new Map(), B = []; for (let i = 0; i < u.length; i += 1000) B.push(u.slice(i, i + 1000)); let done = 0, fail = 0;
     const one = async b => { for (let k = 0; ; k++) try { const j = await (await T.net('https://mygene.info/v3/query', { method: 'POST', body: new URLSearchParams({ q: b.join(','), scopes: 'ensembl.gene,ensembl.transcript,ensembl.protein,refseq,entrezgene,retired,uniprot', fields: 'symbol', species: 'human,mouse,rat', size: 1 }) })).json(); for (const r of j) if (r.symbol && !out.has(r.query)) out.set(r.query, r.symbol); break; } catch (e) { if (k === 2) { fail++; break; } await new Promise(r => setTimeout(r, 800 * (k + 1))); } T.say(`Finding gene symbols… ${Math.round(++done / B.length * 100)}%`); };
     await Promise.all([0, 1, 2, 3].map(async w => { for (let i = w; i < B.length; i += 4) await one(B[i]); })); if (fail === B.length) throw new Error('offline'); out.fail = fail; return out; }
+
+  // primary gene names from UniProt's server, used only when the person asks for accessions that the built-in table lacks
+  async function uniprot(ids, T) { const u = [...new Set(ids)], out = new Map(), B = []; for (let i = 0; i < u.length; i += 400) B.push(u.slice(i, i + 400)); let done = 0, fail = 0; const one = async b => { for (let k = 0; ; k++) try { const t = await (await T.net(`https://rest.uniprot.org/uniprotkb/accessions?accessions=${b.join(',')}&fields=accession,gene_primary,organism_id&format=tsv&size=500`)).text(); for (const l of t.split('\n').slice(1)) { const [a, g] = l.split('\t'), s = ok((g || '').split(';')[0].trim()); if (a && s) out.set(a, s); } break; } catch (e) { if (k === 1) { fail++; break; } await new Promise(r => setTimeout(r, 700)); } T.say(`Asking UniProt for the missing gene names… ${Math.round(++done / B.length * 100)}%`); }; await Promise.all([0, 1, 2, 3].map(async w => { for (let i = w; i < B.length; i += 4) await one(B[i]); })); if (B.length && fail === B.length) throw new Error('offline'); out.fail = fail; return out; }
 
   // The platform table from GEO, read as a stream because some are very large. Returns probe -> symbol, or probe -> identifier.
   async function platform(gpl, T) { const short = gpl.length > 6 ? gpl.slice(0, -3) : 'GPL';
@@ -40,10 +45,10 @@ const Symbols = (() => {
     if (!key) { if (direct > .4 || num > .8 || uni > .5) key = v => { const q = id(v); return q && (q[0] !== 'uni' || uni > .5) ? q[1] : ''; }; else if (named) return null; else if (o.gpl) return { map: new Map(), note: `No gene symbols were found for the probes of ${o.gpl}, so rows keep their probe IDs.`, failed: true }; else if (share(S, v => /_at$|^ILMN_|^A_\d+_P\d|^TC\d+.*\.hg/.test(v)) > .5) return { map: new Map(), note: 'Row names are array probes. Load the series by its GSE number so they can be turned into gene symbols, or use a file with symbols.', failed: true }; else return null; }
     const ks = new Map(u.map(v => [v, key(v)]).filter(q => q[1])), all = [...new Set(ks.values())], names = new Map(); T.say('Finding gene symbols…');
     const G = all.filter(k => /^ENS\w*G\d/.test(k)); let off = false; if (G.length) try { const g = await gencode(G, T); for (const k of G) if (g.has(k) && !ENS.test(g.get(k))) names.set(k, g.get(k)); } catch { off = true; }
-    const left = all.filter(k => !names.has(k)); let part = 0; if (left.length && (left.length > all.length * .3 || !G.length)) try { const g = await mygene(left, T); part = g.fail; for (const [k, v] of g) names.set(k, v); } catch { off = true; }
+    let part = 0, up = 0; if (uni > .5 && T.local) { for (const [k, v] of (await T.local(all)).found) names.set(k, v); up = names.size; } const left = all.filter(k => !names.has(k)); if (left.length && (left.length > all.length * .3 || !G.length || up)) try { const g = await mygene(left, T); part += g.fail; for (const [k, v] of g) names.set(k, v); } catch { off = true; }
     const map = new Map([...ks].filter(q => names.has(q[1])).map(q => [q[0], names.get(q[1])])), hit = map.size / u.length; if (num > .8 && !src && hit < .5) return { map: new Map(), note: 'Row names are numbers that do not match gene IDs, so they were kept.', failed: true };
     if (!map.size) return { map, note: off ? 'Row names are gene IDs. Turning them into symbols needs an online lookup, which is not possible here, so gene sets will not match.' : 'No gene symbols were found for these row names, so gene sets will not match.', failed: true };
     const types = { gene: 'Ensembl', ens: 'Ensembl transcript', ref: 'RefSeq', num: 'Entrez', uni: 'UniProt' }, c = {}; for (const k of all.slice(0, 2000)) { const q = kind(k); c[q] = (c[q] || 0) + 1; } const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
     return { map, drop, note: `${types[top] || 'Gene'} IDs were turned into gene symbols${src} (${n(hit)}% of rows)${drop || n(hit) === 100 ? '' : '; the others keep their ID'}.${part ? ' Some lookups failed, so loading again may name more genes.' : ''}` }; }
-  return { convert, id, inside, platform };
+  return { convert, id, acc, uniprot, mygene, inside, platform };
 })();
