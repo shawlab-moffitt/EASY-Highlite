@@ -7,6 +7,7 @@ To publish it, push this repository and choose Settings, Pages, Deploy from a br
 - `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 - `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
+- `tools/make_gene_features.py` builds the gene feature tables in `data/` from their public sources
 - `tools/make_uniprot_table.py` makes the accession tables in `data/` from UniProt's ID mapping files
 
 ## EASY-highlite, the chat beside the page
@@ -200,6 +201,8 @@ An .xlsx file, such as a supplementary table, can be loaded directly. The page f
 
 The Pathway map tab draws a pathway as a graph and puts colored boxes beside each gene. It starts with one box, the log2 fold change of group A against group B from limma or DESeq2, and suits any two-group comparison. It can also show one box per group of any sample table column (subtype, treatment, dose, time) or per sample. Only a numbered series such as 0h, 2h, 8h starts with one box per group. Dark arrows activate, flat red bars inhibit, and grey arrows modify or convert (a direction without a stated effect, such as a phosphorylation in KEGG). Crossed boxes were not measured. Four sources:
 
+**A star** in a box means that its P value is below your Cutoff (0.05 unless you change it). It uses the adjusted P, or the plain P if "Cutoff applies to" says so. For A against B, the main row uses the result of the comparison; an added table, such as phosphosites, is tested with limma on all of its rows and adjusted within that table. With one box per group, each box is tested against the reference group with limma over the groups shown. The star ignores the fold change cutoff; a bold gene name passes both. There is none for single samples, for tables whose columns are groups, for averages of several genes, or for rows with missing values. "Star for P value" hides it.
+
 - **WikiPathways**: 950 human pathways with their original layout, in `data/wpmaps.js`. The tab lists those with the most changed genes. An ID that is not included is fetched from wikipathways.org.
 - **Links among my genes**: a gene list, connected by the directed links drawn in those 950 pathways. Hover a link, or save the Excel file, to see which pathways it comes from. Arrows from one loose list of genes to another are left out, because they say nothing about single pairs.
 - **A network I type**: `PDPK1 -> AKT1`, `TBK1 -| AKT1`, `AKT = AKT1, AKT2` for a boxed group. It is laid out automatically.
@@ -212,6 +215,37 @@ Colors show the data, but arrows come from the pathway. An arrow does not mean t
 WikiPathways sometimes gives a gene its nickname's other gene. 48 nodes in 35 pathways were corrected after checking what they are linked to: PDK1 to PDPK1 next to AKT and PI3K, MST1 to STK4 in Hippo pathways, and p38, MEK1, TAK1, ASK1, p53, GR, ER, AR and PSA in single pathways. Others may remain; hovering a gene shows which symbol its values come from.
 
 The Heatmap tab can draw the same genes. It has a green, black and red palette, and separates row clusters with dashed lines.
+
+## Gene features
+
+The Gene features tab sets a fixed property of every gene (across) against its log2 fold change, or the size of the change (up). The line is the median of groups of genes of about equal size; a feature with few values, such as yes or no, shows one column for each. Two sets of features are compared with the change: the Spearman correlation with its 95% interval, the same with average expression held fixed, and the medians of the genes that are higher, lower or do not pass. "Look up and label these genes" lists the values for genes you name.
+
+### Initial features
+
+| Feature | Source |
+| --- | --- |
+| Number of exons, gene length pre-splice (with introns), gene length mature RNA | One transcript per gene. Human: Ensembl 113 canonical transcript (PMID 39656687). Mouse: Ensembl 96 (PMID 30407521), the best annotated transcript with the longest coding sequence |
+| Gene essentiality, for all 1,178 cell lines or one of 22 cancer types; shared gene dependency | DepMap Public 24Q4, CC BY 4.0 (PMID 28753430, 34930405), from the DepMap-Explorer release. Essentiality is the gene effect with the sign turned: 1 is the typical essential gene, 0 no effect. Shared dependency is the percentage of cell lines with an effect of 0.5 or more. Mouse genes take the value of their human counterpart |
+| Centrality: number of partners, betweenness, eigenvector | Worked out in the STRING v11 network of each species, CC BY 4.0 (PMID 30476243), as filtered for JUMPn (PMID 34747401). Only centralities are stored, not the links |
+| Average expression | Your data |
+
+### Supplementary gene features
+
+194 features of 19,444 human protein-coding genes, from the lab's gene feature table: gene structure (21), sequence composition (23), genomic context (6), evolution and constraint (36), regulation (33), expression (20), protein (22), network and function (17), disease and translation (16). They can be filtered by group or name and ordered by strength. Each one lists what it is, its source, its papers with PMID and its license, in the tab and in the Excel file.
+
+- The table holds 204 columns beside the Ensembl ID. Ten of them are identifiers (symbol, HGNC, Entrez, UniProt and transcript IDs, transcript source, gene set status, start, end, strand) and are not compared.
+- Chromosome, top tissue and top cell type have no order, so they are tested with the Kruskal-Wallis test and given a rank correlation ratio from 0 to 1, without a sign.
+- P values are adjusted across the supplementary features as a set of their own.
+- Mouse genes take the values of their human counterpart.
+- **Licenses differ.** Most sources are CC BY 4.0, CC0 or MIT. *Regulators bound at the promoter* comes from ReMap 2022, which is CC BY-NC 4.0: **non-commercial use only**. *Mean AlphaMissense pathogenicity* is CC BY 4.0 on its Zenodo record, but the file itself says CC BY-NC-SA 4.0. For gene age, CEGv2, NEGv1 and the FDA target list the repositories state no clear license.
+- To rebuild: `python3 tools/make_supplementary_features.py gene_features.csv data_dictionary.csv data`. Names and scales are in `tools/supplementary_names.tsv`, the papers in `tools/supplementary_references.tsv`.
+
+### Reading the results
+
+- **Judge by the size of a correlation, not its P value.** With thousands of genes, 0.03 can have a tiny P value and mean nothing.
+- **Features go together.** Genes with many exons are long; essential genes are highly expressed and well connected; the conservation scores measure nearly the same thing. Much-studied genes have more known links, variants and papers.
+- **Long transcripts collect more RNA-seq reads,** so long genes pass the cutoffs more easily.
+- The initial tables (`data/genefeat_human.js`, `data/genefeat_mouse.js`, `data/depmap_lineage.js`, 2.4 MB) and the supplementary one (`data/genefeat_more_list.js`, `data/genefeat_more.js`, 7.7 MB) load when the tab is opened. `tools/make_gene_features.py` rebuilds the initial ones.
 
 ## Report
 

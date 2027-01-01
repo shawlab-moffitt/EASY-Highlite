@@ -1,0 +1,195 @@
+column	name	scale
+chrom	Chromosome	text
+gene_length_bp	Gene length, all isoforms	log
+exonic_length_union_bp	Exonic bases, all isoforms	log
+transcript_length_nt	Spliced transcript length	log
+cds_length_nt	Coding sequence length	log
+utr5_length_nt	5'UTR length	log
+utr3_length_nt	3'UTR length	log
+n_exons	Exons, main transcript	log
+n_coding_exons	Coding exons	log
+median_exon_length_nt	Median exon length	log
+max_exon_length_nt	Longest exon	log
+n_introns	Introns	log
+intron_length_total_bp	Total intron length	log
+intron_length_mean_bp	Mean intron length	log
+intron_length_max_bp	Longest intron	log
+first_intron_length_bp	First intron length	log
+intron_exon_ratio	Intron to exon length ratio	log
+n_transcripts	Annotated transcripts	log
+n_coding_transcripts	Coding transcripts	log
+n_tss_clusters	Annotated start sites (clusters)	log
+n_tes_clusters	Annotated 3' ends (clusters)	log
+n_promoters_genebayes	Promoters	log
+gc_gene	GC content, whole gene	
+gc_transcript	GC content, transcript	
+gc_cds	GC content, coding sequence	
+gc3	GC content at third codon positions	
+gc_utr5	GC content, 5'UTR	
+gc_utr3	GC content, 3'UTR	
+gc_promoter	GC content, promoter	
+cpg_oe_promoter	CpG observed/expected, promoter	
+cpg_count_promoter	CpG count, promoter	
+cpg_oe_gene	CpG observed/expected, whole gene	
+repeat_frac_gene	Repeats in the gene	
+repeat_frac_promoter	Repeats in the promoter	
+mappability_100mer	Mappability, 100-mers	
+effective_number_codons	Effective number of codons	
+codon_adaptation_index	Codon adaptation index	
+kozak_class	Kozak context class	
+kozak_pwm_score_bits	Kozak context score	
+n_uaug	Upstream AUGs in the 5'UTR	log
+n_uorf	Upstream open reading frames	log
+n_overlapping_uorf	Overlapping upstream reading frames	
+utr5_mfe_kcal	5'UTR folding energy	
+utr5_mfe_per_nt	5'UTR folding energy per nucleotide	
+cds_complete	Complete coding sequence	
+coding_genes_within_1mb	Coding genes within 1 Mb	
+dist_nearest_coding_gene_bp	Distance to the nearest coding gene	log
+dist_telomere_bp	Distance to the telomere	
+dist_centromere_bp_hg19	Distance to the centromere	
+recomb_rate_cM_per_Mb	Recombination rate	
+dnds_human_mouse	dN/dS, human and mouse	
+dn_human_mouse	dN, human and mouse	
+ds_human_mouse	dS, human and mouse	
+dnds_codons_compared	Codons compared for dN/dS	log
+phastcons100way_exon_mean	Exon conservation, 100 vertebrates	
+phastcons30way_exon_mean	Exon conservation, 30 species	
+phastcons7way_exon_mean	Exon conservation, 7 species	
+phastcons_promoter	Promoter conservation	
+phastcons_gene_body	Gene body conservation	
+frac_cds_constrained_240mammals	Coding sequence constrained, 240 mammals	
+frac_exon_constrained_240mammals	Exon bases constrained, 240 mammals	
+frac_cds_constrained_43primates	Coding sequence constrained, 43 primates	
+gnomad4_loeuf	LOEUF, gnomAD v4	log
+gnomad4_lof_oe	Loss-of-function observed/expected, gnomAD v4	log
+gnomad4_pli	pLI, gnomAD v4	
+gnomad2_loeuf	LOEUF, gnomAD v2	
+gnomad2_missense_z	Missense Z score, gnomAD v2	
+gnomad2_missense_oe	Missense observed/expected, gnomAD v2	
+gnomad2_missense_oe_upper	Missense observed/expected, upper bound	
+gnomad2_mu_lof	Loss-of-function mutation rate	log
+s_het_mean	Cost of losing one copy (s_het)	log
+s_het_lower95	s_het, lower bound	
+s_het_upper95	s_het, upper bound	log
+phaplo	Haploinsufficiency (pHaplo)	
+ptriplo	Triplosensitivity (pTriplo)	
+rvis	Intolerance to variation (RVIS)	
+rvis_percentile	RVIS percentile	
+uneecon_g	Missense constraint (UNEECON-G)	
+alphamissense_mean_pathogenicity	Mean AlphaMissense pathogenicity	
+episcore	Haploinsufficiency, epigenomic (Episcore)	
+gene_age_rank	Gene age rank	
+gene_age_class	Gene age class	order:Cellular_organisms,Euk_Archaea,Euk+Bac,Eukaryota,Opisthokonta,Eumetazoa,Vertebrata,Mammalia
+n_species_with_ortholog_of19	Species with an ortholog, of 19	
+n_mouse_orthologs	Mouse orthologs	log
+n_paralogs_30pct	Paralogs, 30% identity or more	log
+closest_paralog_identity_pct	Identity of the closest paralog	
+abc_biosamples_with_enhancer	Samples with an enhancer (ABC)	
+abc_enhancers_total	Enhancers, summed over samples (ABC)	
+abc_enhancers_union	Distinct enhancers (ABC)	
+abc_enhancer_length_union	Total enhancer length (ABC)	
+roadmap_biosamples_with_enhancer	Samples with an enhancer (Roadmap)	
+roadmap_enhancers_total	Enhancers, summed over samples (Roadmap)	log
+roadmap_enhancers_union	Distinct enhancers (Roadmap)	log
+roadmap_enhancer_length_union	Total enhancer length (Roadmap)	log
+enhancer_domain_score	Enhancer domain score	
+n_tf_bound_promoter_remap	Regulators bound at the promoter (ReMap)	
+promoter_dhs_biosamples_of733	Samples with an open promoter, of 733	
+promoter_dhs_mean_signal	Promoter DNase signal	log
+n_dhs_gene_body_10kb	DNase sites in the gene and 10 kb around	log
+chromhmm_TssA_frac	Chromatin: active start site	log
+chromhmm_TssFlnk_frac	Chromatin: flanking start site	log
+chromhmm_TssFlnkU_frac	Chromatin: flanking start site, upstream	log
+chromhmm_TssFlnkD_frac	Chromatin: flanking start site, downstream	log
+chromhmm_Tx_frac	Chromatin: strong transcription	
+chromhmm_TxWk_frac	Chromatin: weak transcription	
+chromhmm_EnhG1_frac	Chromatin: genic enhancer 1	log
+chromhmm_EnhG2_frac	Chromatin: genic enhancer 2	log
+chromhmm_EnhA1_frac	Chromatin: active enhancer 1	log
+chromhmm_EnhA2_frac	Chromatin: active enhancer 2	log
+chromhmm_EnhWk_frac	Chromatin: weak enhancer	log
+chromhmm_ZNF_Rpts_frac	Chromatin: ZNF genes and repeats	log
+chromhmm_Het_frac	Chromatin: heterochromatin	log
+chromhmm_TssBiv_frac	Chromatin: bivalent start site	log
+chromhmm_EnhBiv_frac	Chromatin: bivalent enhancer	log
+chromhmm_ReprPC_frac	Chromatin: repressed Polycomb	log
+chromhmm_ReprPCWk_frac	Chromatin: weak repressed Polycomb	log
+chromhmm_Quies_frac	Chromatin: quiescent	
+n_eqtl_tissues_of49	Tissues with an eQTL, of 49	
+n_eqtl_lead_snps	Distinct eQTL variants	log
+hpa_ntpm_mean	Mean tissue expression (HPA)	log
+hpa_ntpm_max	Highest tissue expression (HPA)	log
+hpa_log2ntpm_sd	Spread of expression over tissues (HPA)	
+hpa_n_tissues_ge1	Tissues that express the gene, of 39	
+hpa_tau	Tissue specificity, tau (HPA)	
+hpa_gini	Tissue specificity, Gini (HPA)	
+hpa_top_tissue	Tissue with the highest expression (HPA)	text
+hpa_sc_ntpm_max	Highest cell type expression (HPA)	log
+hpa_sc_n_celltypes_ge1	Cell types that express the gene, of 79	
+hpa_sc_tau	Cell type specificity, tau (HPA)	
+hpa_sc_top_celltype	Cell type with the highest expression (HPA)	text
+gtex7_log10tpm_mean_across_tissues	Mean tissue expression (GTEx)	
+gtex7_log10tpm_max_across_tissues	Highest tissue expression (GTEx)	
+gtex7_log10tpm_sd_across_tissues	Spread of expression over tissues (GTEx)	
+gtex7_interindividual_mad_mean	Variation between people (GTEx)	
+gtex7_n_tissues_expressed	Tissues that express the gene (GTEx)	
+tau_genebayes	Tissue specificity, tau (GeneBayes)	
+mrna_halflife_pc1	mRNA half-life score	
+translation_efficiency_mean	Mean translation efficiency	
+translation_efficiency_sd	Spread of translation efficiency	
+protein_length_aa	Protein length	log
+protein_mw_kda	Protein molecular weight	log
+protein_pI	Isoelectric point	
+protein_gravy	Protein hydropathy	
+protein_aromaticity	Aromatic residues	
+protein_instability_index	Protein instability index	
+protein_charge_pH7_4	Protein net charge	
+disorder_fraction	Disordered part of the protein	
+n_disordered_regions	Disordered regions	log
+longest_disordered_region_aa	Longest disordered region	log
+uniprot_transmembrane_domains	Transmembrane segments	log
+uniprot_intramembrane_domains	Intramembrane segments	
+uniprot_alpha_helices	Alpha helices	log
+uniprot_beta_sheets	Beta strands	log
+uniprot_metal_binding_sites	Metal-binding sites	log
+uniprot_nucleotide_binding_sites	Nucleotide-binding sites	
+uniprot_active_sites	Active sites	
+n_phosphosites	Phosphosites	log
+n_phosphoserine	Phosphoserines	log
+n_phosphothreonine	Phosphothreonines	log
+n_phosphotyrosine	Phosphotyrosines	log
+protein_abundance_ppm	Protein abundance (PaxDb)	log
+string_degree_ge700	STRING partners, score 700 or more	log
+string_degree_ge400	STRING partners, score 400 or more	log
+string_degree_experimental_ge400	STRING partners from experiments	log
+string_betweenness_ge700	STRING betweenness, score 700 or more	log
+string_clustering_ge700	STRING clustering coefficient	
+uniprot_interaction_partners	Interaction partners (UniProt)	log
+coexpression_connectedness_decile	Co-expression connectedness	
+n_go_terms	Gene Ontology terms	log
+n_wikipathways	WikiPathways that hold the gene	log
+n_reactome_pid_pathways	Reactome and PID pathways that hold the gene	log
+is_transcription_factor	Transcription factor	
+depmap_24q4_mean_gene_effect	Mean gene effect, DepMap (negative kills)	
+crispr_frac_lines_dependent	Cell lines that need the gene, of 434	
+crispr_gene_effect_sd	Spread of gene effect over cell lines	
+orcs_frac_growth_screens_depleted	CRISPR screens that lose the gene (ORCS)	
+is_core_essential_cegv2	Core essential gene (CEGv2)	
+is_nonessential_negv1	Non-essential gene (NEGv1)	
+tcga_mutation_freq	Tumors with a mutation (TCGA)	log
+tcga_amplification_freq	Tumors with an amplification (TCGA)	
+tcga_deep_deletion_freq	Tumors with a deep deletion (TCGA)	log
+tcga_gain_freq	Tumors with a gain (TCGA)	
+tcga_loss_freq	Tumors with a loss (TCGA)	
+cancermine_driver_citations	Papers as a cancer driver	log
+cancermine_oncogene_citations	Papers as an oncogene	log
+cancermine_tsg_citations	Papers as a tumor suppressor	log
+clinvar_n_pathogenic	Pathogenic variants (ClinVar)	log
+clinvar_n_vus	Variants of uncertain significance (ClinVar)	log
+clinvar_n_variants	All ClinVar variants	log
+gwas_n_lead_snps	GWAS variants	log
+gwas_n_traits	GWAS traits	log
+dgidb_n_drugs	Drugs that interact (DGIdb)	log
+target_development_level	Drug target level (Pharos)	order:Tdark,Tbio,Tchem,Tclin
+is_fda_drug_target	Target of an approved drug	

@@ -20,7 +20,8 @@ const StatsFactory = () => {
   const pt2 = (t, df) => df > 1e10 ? pnorm2(t) : ibeta(df / (df + t * t), df / 2, .5);            // two-sided
   const qt2 = (p, df) => { let lo = 0, hi = 1; while (pt2(hi, df) > p && hi < 1e8) hi *= 2; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; pt2(m, df) > p ? lo = m : hi = m; } return (lo + hi) / 2; };
   const bh = p => { const r = new Float64Array(p.length).fill(NaN), o = Array.from(p.keys()).filter(i => !isNaN(p[i])).sort((a, b) => p[b] - p[a]), n = o.length; let m = 1; o.forEach((i, k) => { m = Math.min(m, p[i] * n / (n - k)); r[i] = m; }); return r; }; // like p.adjust in R: missing P values stay missing and are not counted
-  const ranks = x => { const o = Array.from(x.keys()).sort((a, b) => x[a] - x[b]), r = new Float64Array(x.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && x[o[j + 1]] === x[o[i]]) j++; for (let k = i; k <= j; k++) r[o[k]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+  // average ranks. Numbers are sorted natively and looked up by halving, which is several times faster than sorting an index
+  const ranks = x => { const n = x.length, s = Float64Array.from(x).sort(), at = new Float64Array(n), r = new Float64Array(n); for (let i = 0; i < n;) { let j = i; while (j + 1 < n && s[j + 1] === s[i]) j++; at[i] = (i + j) / 2 + 1; i = j + 1; } for (let k = 0; k < n; k++) { const v = x[k]; let a = 0, b = n; while (a < b) { const m = a + b >> 1; if (s[m] < v) a = m + 1; else b = m; } r[k] = at[a]; } return r; };
 
   // ---- limma: lmFit + contrasts.fit + eBayes ----
   // empirical Bayes prior (fitFDist) and moderated variances
@@ -126,10 +127,10 @@ const StatsFactory = () => {
   function zscore(rows, idx) { const n = rows[0].length, s = new Float64Array(n); let k = 0; for (const g of idx) { const r = rows[g], m = mean(r), d = sd(r); if (!d) continue; k++; for (let i = 0; i < n; i++) s[i] += (r[i] - m) / d; } return Array.from(s, v => v / Math.sqrt(k)); }
 
   // ---- two-group tests, as R's wilcox.test and t.test ----
-  function wilcox(a, b) { const m = a.length, n = b.length, all = [...a, ...b], r = ranks(all), W = sum(r.slice(0, m)) - m * (m + 1) / 2, ties = new Set(all).size < all.length;
+  function wilcox(a, b) { const m = a.length, n = b.length, all = [...a, ...b], r = ranks(all), W = sum(r.slice(0, m)) - m * (m + 1) / 2, q = Float64Array.from(all).sort(); let tied = 0; for (let i = 0; i < q.length;) { let j = i; while (j < q.length && q[j] === q[i]) j++; const t = j - i; tied += t ** 3 - t; i = j; } const ties = tied > 0;
     if (!ties && m < 50 && n < 50) { const U = m * n, c = Array.from({ length: m + 1 }, () => new Float64Array(U + 1)); c[0][0] = 1; for (let k = 1; k <= m + n; k++) for (let i = Math.min(k, m); i > 0; i--) for (let s = U + m * (m + 1) / 2; s >= k; s--) { const t = s - i * (i + 1) / 2, f = s - k - (i - 1) * i / 2; if (t >= 0 && t <= U && f >= 0 && f <= U) c[i][t] += c[i - 1][f]; }
       const T = sum(c[m]), lo = Math.min(W, U - W); return Math.min(1, 2 * sum(c[m].slice(0, lo + 1)) / T); }
-    const cnt = {}; all.forEach(v => cnt[v] = (cnt[v] || 0) + 1); let z = W - m * n / 2; const s = Math.sqrt(m * n / 12 * ((m + n + 1) - sum(Object.values(cnt).map(t => t ** 3 - t)) / ((m + n) * (m + n - 1)))); if (!s) return 1; z = (z - Math.sign(z) * .5) / s; return Math.min(1, pnorm2(z)); }
+    let z = W - m * n / 2; const s = Math.sqrt(m * n / 12 * ((m + n + 1) - tied / ((m + n) * (m + n - 1)))); if (!s) return 1; z = (z - Math.sign(z) * .5) / s; return Math.min(1, pnorm2(z)); }
   function welch(a, b) { const x = sd(a) ** 2 / a.length, y = sd(b) ** 2 / b.length; if (!(x + y)) return NaN; return pt2((mean(a) - mean(b)) / Math.sqrt(x + y), (x + y) ** 2 / (x * x / (a.length - 1) + y * y / (b.length - 1))); }
 
   // ---- hierarchical clustering (Euclidean; Lance-Williams), merge heights as R's hclust ----
