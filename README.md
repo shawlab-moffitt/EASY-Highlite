@@ -218,7 +218,7 @@ The Heatmap tab can draw the same genes. It has a green, black and red palette, 
 
 ## Gene features
 
-The Gene features tab sets a fixed property of every gene (across) against its log2 fold change, or the size of the change (up). The line is the median of groups of genes of about equal size; a feature with few values, such as yes or no, shows one column for each. Two sets of features are compared with the change: the Spearman correlation with its 95% interval, the same with average expression held fixed, and the medians of the genes that are higher, lower or do not pass. "Look up and label these genes" lists the values for genes you name.
+The Gene features tab sets a fixed property of every gene (across) against its log2 fold change, or the size of the change (up). The line is the median of groups of genes of about equal size; a feature with few values, such as yes or no, shows one column for each. "Extend the trend to the ends" splits the outer groups into smaller ones (20 genes or more), so the measured line reaches further out, and adds dashed ends that carry on the slope of the outermost 100 genes to the last gene. The dashed part is a projection, not a measurement. Two sets of features are compared with the change: the Spearman correlation with its 95% interval, the same with average expression held fixed, and the medians of the genes that are higher, lower or do not pass. "Look up and label these genes" lists the values for genes you name.
 
 ### Initial features
 
@@ -246,6 +246,18 @@ The Gene features tab sets a fixed property of every gene (across) against its l
 - **Features go together.** Genes with many exons are long; essential genes are highly expressed and well connected; the conservation scores measure nearly the same thing. Much-studied genes have more known links, variants and papers.
 - **Long transcripts collect more RNA-seq reads,** so long genes pass the cutoffs more easily.
 - The initial tables (`data/genefeat_human.js`, `data/genefeat_mouse.js`, `data/depmap_lineage.js`, 2.4 MB) and the supplementary one (`data/genefeat_more_list.js`, `data/genefeat_more.js`, 7.7 MB) load when the tab is opened. `tools/make_gene_features.py` rebuilds the initial ones.
+
+## On an iPhone
+
+The page works in Safari and other browsers on an iPhone or iPad with iOS 17.5 or later.
+
+- Data and comparison settings fold into one button, so results come first. The row of tabs stays at the top; the button beside it lists all views.
+- Tap a point for its values. Tap it again to open the gene.
+- Figures, tables and reports go to the share sheet, to save to Files or Photos or send on.
+- To keep it on the Home Screen: Share, then Add to Home Screen.
+- A phone has less memory than a computer. Large data sets, and methods that take long, are better run on a computer.
+
+`phone.js` holds this behavior, and the last style block in `index.html` its layout.
 
 ## Report
 
