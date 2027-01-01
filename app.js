@@ -1,4 +1,4 @@
-{ const V = '2027-01-01d'; if (window.EASYV !== V) try { if (sessionStorage.getItem('easyv') !== V) { sessionStorage.setItem('easyv', V); fetch(location.pathname, { cache: 'reload' }).then(() => location.reload()); } } catch { } } // an older page kept by the browser: get the current one, once
+{ const V = '2027-01-01e'; if (window.EASYV !== V) try { if (sessionStorage.getItem('easyv') !== V) { sessionStorage.setItem('easyv', V); fetch(location.pathname, { cache: 'reload' }).then(() => location.reload()); } } catch { } } // an older page kept by the browser: get the current one, once
 // EASY-highlite interface. Statistics are in stats.js; gene sets and examples load on demand from data/.
 {
 // Data with several rows per gene (sites, peptides, junctions) are kept twice: X and R hold one value per gene, X.F and R.F every row.

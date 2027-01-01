@@ -251,11 +251,11 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
   </section>
   <section id="v-features" hidden>
     <div class="row"><label style="flex:1 1 290px">Gene metric, across<select id="ffx"></select></label><label>Up<select id="ffy"><option value="fc">log2 fold change</option><option value="size">Size of the change, up or down</option></select></label><label id="fflw" hidden>DepMap cell lines<select id="ffl"><option value="">All 1,178 cell lines</option></select></label></div>
-    <div class="row"><label style="flex:2 1 250px">Look up and label these genes<input id="ffg" placeholder="USP7, MYC" autocomplete="off"></label><label style="flex:1 1 190px">Label top hits per side<input type="number" id="ffn" value="5" min="0" max="50"></label><label class="ck"><input type="checkbox" id="ffc" checked>Protein-coding genes only</label><label class="ck"><input type="checkbox" id="ffz">Zoom in on the trend</label><label class="ck" id="ffew"><input type="checkbox" id="ffe">Extend the trend to the ends</label><button type="button" id="ffxl">Save Excel</button></div>
+    <div class="row"><label style="flex:2 1 250px">Look up and label these genes<input id="ffg" placeholder="USP7, MYC" autocomplete="off"></label><label style="flex:1 1 190px">Label top hits per side<input type="number" id="ffn" value="5" min="0" max="50"></label><label class="ck"><input type="checkbox" id="ffc" checked>Protein-coding genes only</label><label class="ck"><input type="checkbox" id="ffz">Zoom in on the trend</label><label class="ck" id="ffew"><input type="checkbox" id="ffe" checked>Trend line across the full range</label><button type="button" id="ffxl">Save Excel</button></div>
     <p class="dim" id="ffi" role="status"></p>
     <div id="ffbody" style="display:grid;gap:16px" hidden>
       <div class="plot"><canvas id="ffp" data-twice="Tap again to open the gene" role="img" aria-label="Each gene by the chosen metric and its change. The table below holds the correlations."></canvas></div>
-      <p class="dim" id="ffd" hidden></p><p class="dim">The line is the median of groups of genes of about equal size, and the band holds their middle half. Metrics with few values show one column for each. Hover for values. Click a gene to open its box plot.</p><p class="dim" id="ffen" hidden>With the trend extended, the groups get smaller toward both ends (20 genes or more), so the measured line reaches further out. The dashed ends are a projection: they carry on the slope of the outermost 100 genes to the last gene.</p>
+      <p class="dim" id="ffd" hidden></p><p class="dim">The line is the median of groups of genes, and the band holds their middle half. Metrics with few values show one column for each. Hover for values. Click a gene to open its box plot.</p><p class="dim" id="ffen" hidden>The line runs from the first gene to the last. Its groups are of about equal size in the middle and get smaller toward both ends (20 genes or more). The dashed ends are a projection: they carry on the slope of the outermost 100 genes to the last gene.</p>
       <div class="scroll"><table id="ffgt"></table></div>
       <h3>Initial metrics</h3><div class="plot" id="ffr"></div><div class="scroll"><table id="fft"></table></div>
       <p class="dim">With thousands of genes even a tiny correlation has a small P value, so judge by its size: below 0.1 is next to nothing. The metrics also go together: genes with many exons are long, and essential genes are highly expressed and well connected. A long transcript collects more RNA-seq reads, so long genes pass the cutoffs more easily.</p>
@@ -388,7 +388,7 @@ html{-webkit-text-size-adjust:100%}#dock:not(.right):not(.open){padding-bottom:m
 <div id="tip" hidden></div>
 <script>
 // Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
-window.EASYV = '2027-01-01d'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+window.EASYV = '2027-01-01e'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
 for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report library features phone highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
 </script>
 </body>
