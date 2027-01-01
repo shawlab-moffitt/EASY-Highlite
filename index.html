@@ -280,7 +280,7 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
   <style>#rps{font-size:15px}.rcard{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:8px}.rhead{display:flex;gap:12px;justify-content:space-between;align-items:start}.rhead h3{overflow-wrap:anywhere}.rbt{display:flex;gap:6px;flex:none}.rbt button{min-height:36px;padding:4px 11px;font-size:14px}.rfig{background:#fff;border-radius:6px;max-height:420px;overflow:auto}.rfig svg{max-width:100%;height:auto}.rtx>*{margin:0 0 8px}#rpt,#rpb{display:grid;gap:16px}#rpb h2{margin-top:6px}</style>
   <style>#v-library{gap:18px}#v-library h3{margin:6px 0 0}#v-library p{margin:0;max-width:78ch}#lbc2{display:grid;gap:10px}#lbc2 textarea{font-size:15px}.lbs{border:1px solid var(--line);border-radius:8px;padding:8px 14px 14px}.lbs>*+*{margin-top:10px}.lbs summary b{font-weight:600;overflow-wrap:anywhere}.two>label,.two label{align-content:start}</style>
   <section id="v-library" hidden>
-    <p>Save this result as a study for <a href="https://github.com/shawlab-moffitt/EASY-Pickings" target="_blank" rel="noopener noreferrer">EASY-Pickings</a>, the gene set library. Put the file into its <b>new_studies</b> folder and run <b>update.command</b> there. That adds the sets and rebuilds the whole library.</p>
+    <p>Save this result as a study for <a href="https://github.com/shawlab-moffitt/EASY-Pickings" target="_blank" rel="noopener noreferrer">EASY-Pickings</a>, the gene set library. Send it to your staging sheet to review each set first, or save the study file. Then run <b>update.command</b> in EASY-Pickings, which adds the sets and rebuilds the whole library.</p>
     <p class="dim" id="lbno" role="status"></p>
     <div id="lbb" class="mpan" hidden>
       <div class="row"><label style="flex:0 1 420px">What to add<select id="lbk"></select></label></div>
@@ -297,7 +297,26 @@ mTORC1 -> AKT -| GSK3B</textarea></label><div><label>Title<input id="pmtn" value
       <h3>Gene sets and their meaning</h3><p class="dim" id="lbr"></p>
       <div class="row mid"><button type="button" id="lbw">Draft the meanings with the chat's model</button><span class="dim" id="lbwi" role="status">This sends the names of the genes, their fold changes and your description. You can also leave the texts empty and write them later.</span></div>
       <div id="lbc2"></div>
-      <div class="row mid"><button class="go" type="button" id="lbs">Save study file</button><button type="button" id="lbf" hidden>Save into my EASY-Pickings folder</button></div>
+      <h3>Review in a Google Sheet</h3>
+      <p class="dim">Each gene set becomes one row that waits for you. Correct its texts there and set its status to <b>Accept</b>, Hold or Reject. update.command takes only the accepted sets.</p>
+      <div class="row mid"><button class="go" type="button" id="stgo">Send to the staging sheet</button><button type="button" id="stst">Where do they stand?</button><a id="stlink" target="_blank" rel="noopener noreferrer">Open the sheet</a></div>
+      <p id="stno" role="status"></p>
+      <details id="std"><summary>Connect the sheet</summary><div class="mpan">
+        <div class="row"><label style="flex:1 1 420px">Google Sheet<input id="st-sheet" type="url" autocomplete="off" spellcheck="false"></label></div>
+        <div class="row"><label style="flex:2 1 320px">Web app address<input id="st-script" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label><label style="flex:1 1 200px">Key<input id="st-key" type="password" autocomplete="off"></label></div>
+        <div class="row mid"><label class="ck"><input type="checkbox" id="st-keep">Remember the key in this browser</label><button type="button" id="sttest">Test the connection</button><button type="button" id="stforget">Forget these settings</button></div>
+        <p class="dim"><b>Set up once, about 5 minutes.</b> You do this in your own Google account; this page never signs in to it.</p>
+        <ol class="dim">
+          <li>Open the sheet, then Extensions, Apps Script. Replace what is there with this script and save. <button type="button" id="stcopy">Copy the script</button></li>
+          <li>Choose <b>setup</b> above the code and press Run. Google asks for permission; it covers this one spreadsheet. Two new tabs are added. Your other tabs are left alone.</li>
+          <li>Deploy, New deployment, Web app. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Copy the address that ends in /exec and paste it above.</li>
+          <li>Go back to the sheet and reload it. Choose the menu EASY-Pickings, Show the key, and paste the key above.</li>
+          <li>In EASY-Pickings, double-click <b>connect_staging.command</b> and give it the same address and key.</li>
+        </ol>
+        <p class="dim">The sheet can stay private; this works without a share link. Anyone who has both the address and the key can add studies and read those in the staging area.</p>
+      </div></details>
+      <h3>Or save a file</h3>
+      <div class="row mid"><button type="button" id="lbs">Save study file</button><button type="button" id="lbf" hidden>Save into my EASY-Pickings folder</button></div>
       <p id="lbo" role="status"></p>
     </div>
   </section>
@@ -388,8 +407,8 @@ html{-webkit-text-size-adjust:100%}#dock:not(.right):not(.open){padding-bottom:m
 <div id="tip" hidden></div>
 <script>
 // Every file is asked for by version, so a browser never pairs a new page with old files it kept. Change it here and in the first line of app.js with every update.
-window.EASYV = '2027-01-01e'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
-for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report library features phone highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
+window.EASYV = '2027-01-01f'; window.EASYQ = /(^|\.)github\.io$/.test(location.hostname) ? '?v=' + EASYV : '';
+for (const f of 'stats symbols sheets excel figures pathmap refs methods plan report library staging features phone highlite app'.split(' ')) { const s = document.createElement('script'); s.src = f + '.js' + EASYQ; s.async = false; document.body.append(s); }
 </script>
 </body>
 </html>

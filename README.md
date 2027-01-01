@@ -4,10 +4,11 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `staging.js` staging sheet, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 - `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
 - `tools/make_gene_features.py` builds the gene feature tables in `data/` from their public sources
+- `tools/staging.gs` the script that goes into the staging Google Sheet
 - `tools/make_uniprot_table.py` makes the accession tables in `data/` from UniProt's ID mapping files
 
 ## EASY-highlite, the chat beside the page
@@ -296,6 +297,17 @@ Choose "EASY-Pickings" in any gene set menu. The page then reads the newest sets
 ### Add a result to EASY-Pickings
 
 The tab **Add to EASY-Pickings** saves a finished comparison, or a whole time course, as one study file (`.zip`). Put it into the `new_studies` folder of EASY-Pickings and run `update.command` there; that adds the sets and rebuilds the whole library. In Chrome and Edge, a second button saves the file straight into that folder.
+
+#### Review in a Google Sheet first
+
+"Send to the staging sheet" puts each gene set of a study in one row of a Google Sheet, with its genes, source and card texts. Correct the texts there and set the status to `Accept`, `Hold` or `Reject`. `update.command` in EASY-Pickings then takes only the accepted sets and marks them `In library`.
+
+- **Set up once:** open **Connect the sheet** in the tab and follow the five steps. You put `tools/staging.gs` into the sheet yourself and deploy it as a web app. It can reach that one spreadsheet only, adds two tabs and leaves the others alone.
+- **No Google sign-in here.** The page sends the study to the script's address with a key. The key stays in the open page; it is kept in the browser only if you tick "Remember the key". The chat never sees it.
+- **The full data travel too.** Every tested gene is stored in a hidden tab, in pieces, with a checksum, because the library rebuilds the sets from it.
+- **Sending a study again** replaces its rows while all of them are still `Waiting`, and keeps your notes. Once a set was reviewed, the sheet refuses.
+- **Another sheet:** change the link and address in the tab. The link that a new visitor starts with is in `staging.js`. Never put a key in that file: it is public.
+- **Tests** run the script against a stand-in for Google Sheets: `node tests/run.js staging`.
 
 - **The file holds** `study.json` (source, groups, sets and their cards), `all_comparisons.csv` (fold change, P and FDR of every tested gene) and `methods.txt`. It holds no expression values and no sample names.
 - **The sets follow the library's rule:** FDR below 5% and at least 1.5-fold, 10 to 200 genes. The cutoffs in the left panel are not used, so sets from different studies stay comparable.
