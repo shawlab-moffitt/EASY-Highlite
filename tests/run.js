@@ -1,7 +1,7 @@
 // Unit tests from the command line, with nothing to install:  node tests/run.js  [words to filter by]
 const fs = require('fs'), path = require('path'), vm = require('vm'), H = require('./harness.js'), root = path.join(__dirname, '..');
 globalThis.REF = require('./reference.js'); Object.assign(globalThis, H); globalThis.VERSION_FILES = ['index.html', 'app.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')); globalThis.SOURCE = Object.fromEntries(fs.readdirSync(root).filter(f => /\.(js|html|md)$/.test(f)).map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]));
-for (const f of ['stats', 'excel', 'sheets', 'symbols', 'pathmap', 'refs', 'methods', 'plan', 'library', 'staging', 'features']) vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8').replace(/^if \(typeof module.*$/gm, ''), { filename: f + '.js' });
+for (const f of ['stats', 'excel', 'sheets', 'symbols', 'pathmap', 'refs', 'methods', 'plan', 'library', 'staging', 'features', 'geo', 'ribo', 'protein']) vm.runInThisContext(fs.readFileSync(path.join(root, f + '.js'), 'utf8').replace(/^if \(typeof module.*$/gm, ''), { filename: f + '.js' });
 vm.runInThisContext(fs.readFileSync(path.join(__dirname, 'unit.js'), 'utf8'), { filename: 'tests/unit.js' });
 vm.runInThisContext(`(function (require) { ${fs.readFileSync(path.join(__dirname, 'staging-tests.js'), 'utf8')}\n})`, { filename: 'tests/staging-tests.js' })(require);
 const want = process.argv.slice(2).join(' ').toLowerCase(), list = H.TESTS.filter(t => !want || `${t.feature} ${t.name}`.toLowerCase().includes(want)); let last = '';

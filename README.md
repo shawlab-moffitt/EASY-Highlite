@@ -4,10 +4,12 @@ A browser-only version of [EASY](https://github.com/shawlab-moffitt/Easy-App) fo
 
 To publish it, push this repository and choose Settings, Pages, Deploy from a branch, `main`, `/ (root)`. The page will be at https://shawlab-moffitt.github.io/EASY-Highlite/. Opening `index.html` from a folder also works, but online lookups may not.
 
-- `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `staging.js` staging sheet, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
+- `index.html` page, `app.js` interface, `plan.js` rules of the analysis plan, `stats.js` statistics, `symbols.js` gene symbols, `sheets.js` Excel files read in, `excel.js` Excel files, `figures.js` SVG, PDF and PNG files, `pathmap.js` pathway maps, `geo.js` rules for GEO files, `ribo.js` rules for Ribo-seq with RNA-seq, `protein.js` lists and codon tables of the Protein Metrics tab, `staging.js` staging sheet, `methods.js` Methods page and references, `refs.js` PubMed checks, `report.js` Word and web page reports, `highlite.js` chat assistant (no libraries)
 - `data/` example data and gene sets; each file loads only when chosen
 - `tools/get_kegg_maps.R` optional R script that downloads KEGG maps for your own use
 - `tools/make_gene_features.py` builds the gene feature tables in `data/` from their public sources
+- `tools/make_codon_table.py` counts codons and measures untranslated regions in the APPRIS transcripts of GENCODE, human and mouse
+- `tools/make_degradation_table.py` turns three published sets of protein half-lives into degradation rates
 - `tools/staging.gs` the script that goes into the staging Google Sheet
 - `tools/make_uniprot_table.py` makes the accession tables in `data/` from UniProt's ID mapping files
 
@@ -24,8 +26,8 @@ The chat sits on the right in a wide window. Drag its edge to resize it, or use 
 
 | It can | How |
 |---|---|
-| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; the analysis plan, outlier checks, sample maps, GSEA, pathways, gene set scores, immune scores, PROGENy, RNA age, trained models, scatter plots, pathway maps, time courses, correlations; open any plot |
-| Find and load data | search GEO; load GEO series, author count tables, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
+| Run analyses | choose the comparison, limma or DESeq2, normalization, filters, subsets, covariates and cutoffs; build groups from sample titles; the analysis plan, outlier checks, sample maps, GSEA, pathways, gene set scores, immune scores, PROGENy, RNA age, trained models, scatter plots, pathway maps, time courses, translation efficiency, protein metrics, correlations; open any plot |
+| Find and load data | search GEO; load GEO series, author count tables in text or Excel files, recount3 projects and TCGA studies; use recount3 when a GEO series has no readable table |
 | Look things up | papers (Europe PMC), gene functions (MyGene.info), interactions (STRING), drugs and diseases (Open Targets), ClinicalTrials.gov, Enrichr |
 | Search the web | Claude only, off by default; Anthropic bills it separately |
 
@@ -85,6 +87,7 @@ The page asks what is being loaded before it reads a file. The answer sets the s
 | Kind | Values are compared as | Notes |
 |---|---|---|
 | RNA-seq, microarray | log2(x + 1) | everything is offered; DESeq2 only for whole-number counts |
+| Ribo-seq | log2(x + 1) | models trained on RNA amounts are switched off; with RNA-seq of the same conditions, the Translation tab tests translation efficiency |
 | RNA splice junctions | log2(x + 1) | one row per junction; the page does not correct for a change of the whole gene |
 | RNA exon PSI | as they are | a change is a PSI difference; the cutoff starts at 0.1, or 10 for PSI in percent |
 | RNA splicing deficiency | as they are | your own score per gene or intron; the page does not compute it, and normalizing it is up to you |
@@ -93,6 +96,12 @@ The page asks what is being loaded before it reads a file. The answer sets the s
 | Metabolomics | log2(x + 1) | names stay as they are; gene sets and gene maps are switched off, but a .gmt file of metabolite sets works |
 
 GEO series, recount3 projects and links without `type` get a guess, marked as such in the Plan tab.
+
+### Data from GEO
+
+- **Which table:** GEO's own matrix is used when it holds values. Otherwise the page reads the tables the authors attached: text files and Excel files, `.gz` or not. Raw count tables come first, tables of results last. In a workbook it takes the sheet with the most sample columns, and leaves out columns such as P values. If a series has several tables or sheets, "Tables attached to GSE..." appears under Load data, so you can choose another.
+- **Single-cell series** cannot be opened, because this page compares samples with one column each. It says so when GEO labels the samples as single-cell, when their titles do, or when the archive holds cell matrices, and names the larger series if there is one. Use [BERLIN-LogiQC](https://github.com/shawlab-moffitt/BERLIN-LogiQC) for those. Counts added up for one cell type in each sample (pseudobulk) load here.
+- **Old `.xls` files** have to be saved as `.xlsx` first. Archives (`_RAW.tar`) are not opened.
 
 ## Two use cases
 
@@ -176,6 +185,17 @@ The Kinases tab infers the activity of each kinase from the phosphosites it is k
 - **Network:** "Draw their network" opens the Pathway map with links from kinase to substrate and rows for protein, phosphosites and activity. PhosphoSitePlus does not say whether a site activates or inhibits, so neither do the arrows.
 - **Sites:** `data/kinsub.js` holds sites from [PhosphoSitePlus](https://www.phosphosite.org) (December 2015; Hornbeck 2012, PMID 22135298) under **CC BY-NC-SA 3.0**, not the license of the code: keep the notice in the file and do not use it commercially. The mouse list (10,611 kinase-site pairs) carries sites of all species over to mouse positions, as prepared for the T cell paper, plus 33 rapamycin-sensitive sites from its authors. The human list (9,822 pairs) holds only sites recorded in human proteins.
 
+## Translation efficiency
+
+Ribo-seq counts ribosomes on each gene (Ingolia 2009, PMID 19213877). That signal rises with more RNA as well as with more translation. The Translation tab asks whether it changed by more, or less, than the RNA did.
+
+- **Input:** Ribo-seq and RNA-seq of the same conditions, best as raw counts of the coding sequence. Both can be in one table: the page tells them apart by words such as Ribo-seq, RPF, RNA-seq or input in the sample table or the sample names, or you choose the column. If RNA-seq is in another file, or another table of the same GEO series, load the Ribo-seq first and add the RNA-seq on this tab. Samples are matched by name, so `WT_1_ribo` finds `WT_1_RNA`.
+- **Other tabs use one assay.** "Assay" above the comparison chooses it, Ribo-seq at first. Comparing both together would mix two scales.
+- **Test:** the interaction of condition and assay, as in deltaTE (Chothani 2019, PMID 31763789). Raw counts use DESeq2, other values limma. Each assay is also tested alone. At least two samples of each group are needed in both assays; the authors advise three.
+- **Classes:** forwarded (RNA and ribosomes change, efficiency does not), exclusive (ribosomes and efficiency change, RNA does not), intensified (all change, efficiency in the direction of RNA), buffered (efficiency goes against RNA). Genes where only one test passes get no class.
+- **Pathways:** with both assays loaded, GSEA can rank genes by their change in translation efficiency ("Rank genes by"). Ribosomal protein genes, the best known mRNAs under mTORC1 control (Thoreen 2012, PMID 22552098), are in the KEGG and Reactome ribosome and translation sets.
+- **Limits:** fold changes are not shrunk, unlike in the published script. Ribosomes that move more slowly also raise the signal, and higher efficiency does not prove more protein. These studies cannot go to EASY-Pickings yet, whose rule covers RNA and protein only.
+
 ## The two T cell examples
 
 `data/tcell.js` and `data/raptor.js` hold protein and phosphosite intensities from Tan H et al., Integrative Proteomics and Phosphoproteomics Profiling Reveals Dynamic Signaling Networks and Bioenergetics Pathways Underlying T Cell Activation, Immunity 2017;46:488-503, PMID 28285833, https://doi.org/10.1016/j.immuni.2017.02.010, Data S6.
@@ -247,6 +267,27 @@ The Gene features tab sets a fixed property of every gene (across) against its l
 - **Features go together.** Genes with many exons are long; essential genes are highly expressed and well connected; the conservation scores measure nearly the same thing. Much-studied genes have more known links, variants and papers.
 - **Long transcripts collect more RNA-seq reads,** so long genes pass the cutoffs more easily.
 - The initial tables (`data/genefeat_human.js`, `data/genefeat_mouse.js`, `data/depmap_lineage.js`, 2.4 MB) and the supplementary one (`data/genefeat_more_list.js`, `data/genefeat_more.js`, 7.7 MB) load when the tab is opened. `tools/make_gene_features.py` rebuilds the initial ones.
+
+## Protein metrics
+
+The Protein Metrics tab works like Gene Metrics, for translation and protein. It sets 130 metrics against the change in translation efficiency, in Ribo-seq or in RNA-seq when both assays are loaded, and otherwise against the fold change of the comparison, which is the protein change for proteomics.
+
+| Group | Metrics | Source |
+|---|---|---|
+| Translation (18) | usual translation efficiency, untranslated region lengths, GC content and folding, upstream reading frames, Kozak context, codon measures, mRNA half-life | supplementary gene metrics |
+| Degradation (8) | percent of the protein broken down per hour in B cells, NK cells, monocytes, hepatocytes and mouse neurons | Mathieson 2018, PMID 29449567, CC BY 4.0 |
+| | the same in growing HeLa cells | Zecha 2018, PMID 29414762 |
+| | percent left after 8 h without protein synthesis, and short-lived or not, in four human cell lines | Li 2021, PMID 34626566 |
+| Protein (23) | length, charge, disorder, abundance, domains, phosphosites, interactions | supplementary gene metrics |
+| Codons (61), amino acids (20) | use per 1,000 | APPRIS transcripts of GENCODE, PMID 34755885 |
+
+- **Second correlation:** holds average expression, coding length or GC at third codon positions fixed. Use the last one for codons, because codon use follows GC content.
+- **Mouse data:** lengths, GC content, upstream reading frames and codons come from mouse sequences; other metrics are those of the human counterpart.
+- **Degradation rates were measured in other cells.** They say how fast a protein is normally turned over, not that its degradation changed in your data. Rates of 0 are proteins published as too stable to measure. Studies are kept apart and never averaged. Rank correlations between B cells, NK cells and monocytes are 0.60 to 0.67, and with HeLa 0.37 to 0.41.
+- **Checks:** on the 13,000 human genes where both use the same transcript, lengths and upstream reading frames match the supplementary table. A planted effect of one codon is found and stays with GC held fixed; simulated data without one show none.
+- **Not possible here:** codon pausing, three-base rhythm and new reading frames need the aligned reads.
+
+`data/degrade.js` was built from the half-lives deposited in [Zenodo 14827610](https://zenodo.org/records/14827610) and the curated files of the [Protein half-life explorer](https://github.com/EdwardWang01/Protein-Half-life-webpage) (MIT).
 
 ## On an iPhone
 
@@ -330,6 +371,7 @@ Checked against limma 3.68, DESeq2 1.50, edgeR 4.10, GSVA 2.4, fgsea 1.36, prepr
 |---|---|
 | limma, with and without a covariate | t, P, adjusted P and B agree to about 1e-11 |
 | DESeq2, five designs | same significant genes in four; 122 against 119 with two samples per group |
+| Translation efficiency, 3,000 simulated genes, 12 samples, with and without a covariate | against PyDESeq2: fold changes within 0.005, 214 significant genes in both (215 here, 214 there); limma fold changes equal to least squares |
 | TMM, upper quartile, size factors, quantile normalization | agree to about 1e-14 |
 | ssGSEA, GSVA, z-score, PLAGE | agree to 2e-6 or better (PLAGE up to sign) |
 | GSEA | enrichment scores identical; NES within 0.04; same 12 of 50 Hallmark sets at FDR 0.05 |
