@@ -361,6 +361,8 @@ The tab **Add to EASY-Pickings** saves a finished comparison, or a whole time co
 
 The Scatter tab plots any two of: a gene, a sample table column, RNA age, age acceleration or an immune score. Two sets of numbers give a scatter plot with a correlation, numbers and groups give box plots, and two sets of groups give a table of counts with a chi-square test.
 
+**Density of points.** The volcano, MA and average expression plots, Gene Metrics, Protein Metrics and Translation have a "Point colors" menu, and the Scatter tab has "Density of points" under "Color by". It colors each point by how crowded its surroundings are, as flow cytometry plots do, from few (dark purple) to many (yellow), with the densest points on top. The density is a Gaussian kernel density of the points as drawn, relative to the densest place in that plot, so colors can't be compared between two plots. Higher and lower genes are then not colored; labels and cutoff lines stay.
+
 GSEA, Pathways, Pathway map, RNA age and Scatter save Excel workbooks. A second sheet, About, records the data set, comparison, settings and date. Gene names are stored as text, so Excel does not turn names such as MARCH1 into dates.
 
 ## Agreement with R
